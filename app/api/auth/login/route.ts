@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { loginFromSupabase, createSessionToken, AUTH_COOKIE_NAME } from "@/lib/auth"
+import { loginFromSupabase, createSessionToken, AUTH_COOKIE_NAME, IMPERSONATOR_COOKIE_NAME } from "@/lib/auth"
 import { createServiceClient } from "@/lib/supabase/server"
 
 export async function POST(request: NextRequest) {
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     maxAge: 60 * 60 * 8, // 8 hours
     path: "/",
   })
+  response.cookies.delete(IMPERSONATOR_COOKIE_NAME)
 
   return response
 }

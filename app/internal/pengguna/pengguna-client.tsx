@@ -3,7 +3,7 @@
 import { useState, useTransition, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { UserDialog } from "./user-dialog"
-import { toggleAktifPengguna, hapusPengguna } from "./actions"
+import { toggleAktifPengguna, hapusPengguna, impersonatePengguna } from "./actions"
 import { useRouter } from "next/navigation"
 import type { UserRole } from "@/lib/auth"
 import {
@@ -21,7 +21,9 @@ import {
   ChevronRight,
   CheckCircle2,
   XCircle,
-  UserCheck
+  UserCheck,
+  Loader2,
+  AlertCircle
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -66,9 +68,17 @@ const ROLE_COLORS: Record<UserRole, string> = {
   petugas: "bg-orange-50 text-orange-700 border-orange-200/80",
 }
 
-export function PenggunaClient({ penggunaList }: { penggunaList: Pengguna[] }) {
+export function PenggunaClient({
+  penggunaList,
+  currentUserId,
+}: {
+  penggunaList: Pengguna[]
+  currentUserId: string
+}) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [impersonatingId, setImpersonatingId] = useState<string | null>(null)
+  const [impersonateError, setImpersonateError] = useState("")
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
@@ -165,6 +175,19 @@ export function PenggunaClient({ penggunaList }: { penggunaList: Pengguna[] }) {
       setConfirmDelete(null)
       router.refresh()
     })
+  }
+
+  async function handleImpersonate(p: Pengguna) {
+    setImpersonateError("")
+    setImpersonatingId(p.id)
+    try {
+      await impersonatePengguna(p.id)
+      router.push("/internal/beranda")
+      router.refresh()
+    } catch (err: unknown) {
+      setImpersonateError(err instanceof Error ? err.message : "Gagal melakukan impersonasi akun.")
+      setImpersonatingId(null)
+    }
   }
 
 
@@ -372,6 +395,22 @@ export function PenggunaClient({ penggunaList }: { penggunaList: Pengguna[] }) {
         </div>
       </div>
 
+      {/* Error Impersonate */}
+      {impersonateError && (
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{impersonateError}</span>
+          </div>
+          <button
+            onClick={() => setImpersonateError("")}
+            className="text-xs font-semibold underline hover:no-underline cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* Tabel Pengguna */}
       <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -458,6 +497,30 @@ export function PenggunaClient({ penggunaList }: { penggunaList: Pengguna[] }) {
                   {/* Aksi */}
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => handleImpersonate(p)}
+                        disabled={isPending || impersonatingId !== null || p.id === currentUserId}
+                        title={
+                          p.id === currentUserId
+                            ? "Akun yang sedang Anda gunakan"
+                            : `Masuk sebagai ${p.nama} (@${p.username})`
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors",
+                          p.id === currentUserId
+                            ? "border-gray-200 text-teks/30 bg-gray-50 cursor-not-allowed"
+                            : "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 cursor-pointer disabled:opacity-50"
+                        )}
+                      >
+                        {impersonatingId === p.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <UserCheck className="w-3.5 h-3.5" />
+                        )}
+                        <span className="hidden xl:inline">
+                          {impersonatingId === p.id ? "Masuk..." : "Impersonate"}
+                        </span>
+                      </button>
                       <button
                         onClick={() => setDialog({ open: true, mode: "edit", pengguna: p })}
                         title="Edit Data & Role"

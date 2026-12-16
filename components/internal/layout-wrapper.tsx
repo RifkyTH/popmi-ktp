@@ -7,10 +7,12 @@ import { Menu, X } from "lucide-react"
 export function LayoutWrapper({
   sidebar,
   topbar,
+  banner,
   children,
 }: {
   sidebar: React.ReactNode
   topbar: React.ReactNode
+  banner?: React.ReactNode
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -52,7 +54,8 @@ export function LayoutWrapper({
         )}
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0 w-full overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 w-full overflow-x-clip">
+        {banner}
         {/* Topbar Wrapper for Mobile Menu Button */}
         <div className="relative">
            {topbar}
