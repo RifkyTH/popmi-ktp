@@ -23,6 +23,16 @@ function getBreadcrumb(pathname: string): { section: string; page: string } {
     return { section: "SPPD & Surat Tugas", page: map[pathname] || "Dokumen SPPD" }
   }
 
+  if (pathname.startsWith("/internal/kepegawaian/cuti")) {
+    return { section: "Kepegawaian", page: "Pengajuan & Izin Cuti" }
+  }
+  if (pathname.startsWith("/internal/kepegawaian/kgb")) {
+    return { section: "Kepegawaian", page: "Kenaikan Pangkat & KGB" }
+  }
+  if (pathname.startsWith("/internal/kepegawaian")) {
+    return { section: "Kepegawaian", page: "Direktori Pegawai" }
+  }
+
   if (pathname.startsWith("/internal/surat/baru")) {
     return { section: "Pelayanan Surat", page: "Buat Surat Baru" }
   }

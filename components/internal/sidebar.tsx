@@ -29,10 +29,37 @@ import {
   CheckCircle2,
   ClipboardList,
   BriefcaseBusiness,
+  CalendarClock,
+  Award,
 } from "lucide-react"
 
 type NavItem = { href: string; label: string; icon: React.ElementType }
 type NavGroup = { group: string; items: NavItem[] }
+
+function getKepegawaianNavItems(): NavGroup[] {
+  return [
+    {
+      group: "Navigasi",
+      items: [
+        { href: "/internal/portal", label: "Menu Modul", icon: LayoutGrid },
+      ],
+    },
+    {
+      group: "SDM & Kepegawaian",
+      items: [
+        { href: "/internal/kepegawaian", label: "Direktori Pegawai", icon: Users },
+        { href: "/internal/kepegawaian/cuti", label: "Pengajuan & Izin Cuti", icon: CalendarClock },
+        { href: "/internal/kepegawaian/kgb", label: "Kenaikan Pangkat & KGB", icon: Award },
+      ],
+    },
+    {
+      group: "Integrasi",
+      items: [
+        { href: "/internal/sppd", label: "Modul SPPD & SPT", icon: BriefcaseBusiness },
+      ],
+    },
+  ]
+}
 
 function getSppdNavItems(): NavGroup[] {
   return [
@@ -163,7 +190,13 @@ export function Sidebar({ user }: { user: User | null }) {
   const pathname = usePathname()
   const role = user?.role ?? "staf"
   const isSppdMode = pathname.startsWith("/internal/sppd")
-  const navItems = isSppdMode ? getSppdNavItems() : getNavItems(role)
+  const isKepegawaianMode = pathname.startsWith("/internal/kepegawaian")
+  const isCompactMode = isSppdMode || isKepegawaianMode
+  const navItems = isSppdMode
+    ? getSppdNavItems()
+    : isKepegawaianMode
+    ? getKepegawaianNavItems()
+    : getNavItems(role)
 
   return (
     <aside className="w-64 shrink-0 bg-gradient-to-b from-[#13261C] via-[#102018] to-[#0B1711] border-r border-[#D9A400]/20 h-full flex-1 flex flex-col shadow-2xl lg:shadow-none relative overflow-hidden">
@@ -173,7 +206,7 @@ export function Sidebar({ user }: { user: User | null }) {
       {/* Logo */}
       <div className="px-4 py-4 border-b border-white/10">
         <Link
-          href={isSppdMode ? "/internal/sppd" : "/internal/portal"}
+          href={isSppdMode ? "/internal/sppd" : isKepegawaianMode ? "/internal/kepegawaian" : "/internal/portal"}
           className="flex items-center gap-3 group"
         >
           <div className="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 border border-[#D9A400]/45 shadow-xs transition-transform duration-300 group-hover:scale-105">
@@ -184,7 +217,11 @@ export function Sidebar({ user }: { user: User | null }) {
               POPMI KTP
             </p>
             <p className="text-[#E8C252] text-[10px] font-semibold uppercase tracking-[0.14em] mt-1 truncate">
-              {isSppdMode ? "Modul SPPD · e-TEPI" : "Temiang Pesisir"}
+              {isSppdMode
+                ? "Modul SPPD · e-TEPI"
+                : isKepegawaianMode
+                ? "Modul Kepegawaian"
+                : "Temiang Pesisir"}
             </p>
           </div>
         </Link>
@@ -221,14 +258,14 @@ export function Sidebar({ user }: { user: User | null }) {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-3 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {navItems.map((group) => (
-          <div key={group.group} className={isSppdMode ? "mb-3.5" : "mb-4"}>
+          <div key={group.group} className={isCompactMode ? "mb-3.5" : "mb-4"}>
             <p className="text-white/40 text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 mb-1.5">
               {group.group}
             </p>
             {group.items.map((item) => {
               const isActive = (() => {
                 if (pathname === item.href) return true
-                if (item.href === "/internal/sppd") return false
+                if (item.href === "/internal/sppd" || item.href === "/internal/kepegawaian") return false
                 if (item.href === "/internal/surat") {
                   return pathname.startsWith("/internal/surat/") && !pathname.startsWith("/internal/surat/baru")
                 }
@@ -241,7 +278,7 @@ export function Sidebar({ user }: { user: User | null }) {
                   href={item.href}
                   className={cn(
                     "relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium mb-0.5 transition-all duration-200",
-                    isSppdMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
+                    isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
                     isActive
                       ? "bg-white/[0.13] text-white border border-[#D9A400]/45 shadow-[0_8px_20px_-12px_rgba(217,164,0,0.65)]"
                       : "text-white/65 border border-transparent hover:bg-white/[0.06] hover:text-white hover:translate-x-1"

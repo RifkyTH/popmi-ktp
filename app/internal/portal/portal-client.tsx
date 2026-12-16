@@ -117,10 +117,11 @@ export function PortalClient({
       id: "kepegawaian",
       title: "Kepegawaian & Cuti",
       subtitle:
-        "Direktori ASN/honorer kecamatan, pengajuan cuti, kenaikan pangkat, & hadir.",
-      statusText: "Tahap Pengembangan",
+        "Direktori ASN/PPPK/honorer kecamatan, pengajuan izin cuti, dan jadwal KGB.",
+      href: "/internal/kepegawaian",
+      statusText: "ASN, Cuti & KGB",
       highlights: ["Data ASN", "Izin Cuti", "KGB"],
-      available: false,
+      available: true,
     },
     {
       num: "08",
@@ -183,7 +184,7 @@ export function PortalClient({
               Modul
             </p>
             <p className="font-serif text-2xl font-bold text-[#13261C]">
-              3 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
+              4 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
             </p>
           </div>
         </div>
