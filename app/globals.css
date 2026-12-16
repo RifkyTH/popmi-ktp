@@ -149,3 +149,84 @@ body {
     display: block;
   }
 }
+
+/* Melayu Lingga motion & surface animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes waveDrift {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-2.5%);
+  }
+}
+
+@keyframes waveDriftReverse {
+  0%, 100% {
+    transform: translateX(-2%);
+  }
+  50% {
+    transform: translateX(0.5%);
+  }
+}
+
+@keyframes goldSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-wave-drift {
+  animation: waveDrift 14s ease-in-out infinite;
+}
+
+.animate-wave-drift-reverse {
+  animation: waveDriftReverse 18s ease-in-out infinite;
+}
+
+.animate-gold-sweep {
+  animation: goldSweep 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-wave-drift,
+  .animate-wave-drift-reverse,
+  .animate-gold-sweep {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
