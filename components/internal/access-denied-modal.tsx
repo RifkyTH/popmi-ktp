@@ -2,8 +2,16 @@
 
 import { useEffect } from "react"
 import { createPortal } from "react-dom"
-import { Lock, ShieldAlert, X } from "lucide-react"
-import { PapanCantikRibbon } from "@/components/ui/melayu-ornaments"
+import { LockKeyhole, ShieldCheck, UserCheck, X } from "lucide-react"
+import { TampukManggisMark } from "@/components/ui/melayu-ornaments"
+
+function parseAllowedRoles(allowedRolesText: string): string[] {
+  return allowedRolesText
+    .replace(/\s*&\s*/g, ", ")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
 
 export function AccessDeniedModal({
   open,
@@ -29,74 +37,119 @@ export function AccessDeniedModal({
 
   if (!open || typeof document === "undefined") return null
 
+  const allowedRoles = parseAllowedRoles(allowedRolesText)
+
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0B1711]/65 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0B1711]/55 backdrop-blur-md animate-backdrop-fade"
       role="dialog"
       aria-modal="true"
       aria-labelledby="access-denied-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF6EC] rounded-2xl border border-[#D9A400]/45 shadow-2xl overflow-hidden animate-fade-up"
+        className="relative w-full max-w-[430px] rounded-3xl bg-[#FFFEFA]/98 backdrop-blur-2xl border border-[#13261C]/12 shadow-[0_32px_80px_-20px_rgba(11,23,17,0.45)] overflow-hidden animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-[#13261C] text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-[#D9A400]/45 flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5 text-[#E8C252]" />
+        {/* Garis aksen emas tipis di sisi paling atas */}
+        <div
+          className="h-[2.5px] w-full bg-gradient-to-r from-[#13261C]/20 via-[#D9A400] to-[#13261C]/20"
+          aria-hidden="true"
+        />
+
+        {/* Pendar cahaya & ornamen halus */}
+        <div
+          className="pointer-events-none absolute -top-20 -left-16 w-48 h-48 rounded-full bg-[#D9A400]/12 blur-2xl"
+          aria-hidden="true"
+        />
+        <TampukManggisMark
+          className="w-32 h-32 text-[#13261C]/[0.035] absolute -right-7 -bottom-7 pointer-events-none"
+        />
+
+        <div className="relative p-6 sm:p-7 space-y-5">
+          {/* Baris Atas: Emblem & Tombol Tutup */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="inline-flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F6EACB] to-[#EFE2BB] border border-[#D9A400]/35 flex items-center justify-center shadow-xs">
+                <LockKeyhole className="w-[18px] h-[18px] text-[#8E6506]" />
+              </div>
+              <div>
+                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A6E05]">
+                  Akses Terbatas
+                </span>
+                <p className="text-xs font-medium text-[#4A3E31]/70 leading-tight mt-0.5 truncate max-w-[230px]">
+                  {menuTitle}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E8C252]">
-                Pembatasan Hak Akses
-              </p>
-              <h3 id="access-denied-title" className="font-serif font-bold text-base leading-tight">
-                Tidak Mempunyai Akses
-              </h3>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-            aria-label="Tutup pemberitahuan"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <PapanCantikRibbon className="opacity-80" />
 
-        <div className="p-5 space-y-4 text-[#221A12]">
-          <p className="text-sm leading-relaxed text-[#4A3E31]">
-            Maaf, akun Anda dengan peran{" "}
-            <span className="font-bold text-[#13261C]">{userRoleLabel}</span>{" "}
-            tidak mempunyai akses untuk membuka{" "}
-            <span className="font-bold text-[#13261C]">{menuTitle}</span>.
-          </p>
-
-          <div className="rounded-xl bg-white border border-[#13261C]/12 p-3.5 space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8E6506]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Wewenang Akses</span>
-            </div>
-            <p className="text-xs text-[#4A3E31] leading-relaxed">
-              Menu ini hanya dapat diakses oleh: <strong className="text-[#13261C]">{allowedRolesText}</strong>.
-            </p>
-          </div>
-
-          <p className="text-[11.5px] text-[#4A3E31]/75 leading-relaxed">
-            Jika Anda membutuhkan kewenangan tambahan sesuai penugasan kantor, silakan hubungi{" "}
-            <strong className="text-[#13261C]">Super Admin</strong>.
-          </p>
-
-          <div className="pt-1 flex justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-[#13261C] hover:bg-[#1C3829] text-white text-xs font-semibold border border-[#D9A400]/35 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#4A3E31]/45 hover:text-[#13261C] hover:bg-[#13261C]/[0.06] transition-colors cursor-pointer shrink-0"
+              aria-label="Tutup pemberitahuan"
             >
-              Mengerti
+              <X className="w-4 h-4" />
             </button>
+          </div>
+
+          {/* Judul & Penjelasan Singkat */}
+          <div className="space-y-1.5">
+            <h3
+              id="access-denied-title"
+              className="font-serif text-[22px] font-bold text-[#13261C] tracking-tight leading-snug"
+            >
+              Anda tidak mempunyai akses
+            </h3>
+            <p className="text-[13px] text-[#4A3E31]/80 leading-relaxed">
+              Menu <span className="font-semibold text-[#13261C]">{menuTitle}</span> dikhususkan bagi pejabat atau pengelola yang berwenang.
+            </p>
+          </div>
+
+          {/* Perbandingan Role Modern */}
+          <div className="rounded-2xl bg-[#13261C]/[0.03] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4A3E31]/65">
+                <UserCheck className="w-3.5 h-3.5 text-[#4A3E31]/50" />
+                Peran Anda
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-[#13261C] shadow-2xs">
+                {userRoleLabel}
+              </span>
+            </div>
+
+            <div className="h-px bg-[#13261C]/[0.06]" />
+
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8E6506]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Wewenang yang Diizinkan
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {allowedRoles.map((roleName) => (
+                  <span
+                    key={roleName}
+                    className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-[#13261C]"
+                  >
+                    {roleName}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Tombol Modern */}
+          <div className="pt-0.5 space-y-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#13261C] hover:bg-[#1A3527] active:scale-[0.99] text-white text-[13px] font-semibold shadow-[0_8px_20px_-8px_rgba(19,38,28,0.6)] transition-all cursor-pointer"
+            >
+              Kembali
+            </button>
+            <p className="text-center text-[11px] text-[#4A3E31]/55">
+              Hubungi <span className="font-semibold text-[#4A3E31]/80">Super Admin</span> bila membutuhkan penyesuaian akses.
+            </p>
           </div>
         </div>
       </div>

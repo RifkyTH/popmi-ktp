@@ -17,7 +17,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  ChevronRight,
   Users,
   MessageSquareWarning,
   User as UserIcon,
@@ -133,12 +132,12 @@ export function Sidebar({ user }: { user: User | null }) {
       <PapanCantikRibbon className="opacity-85 shrink-0" />
 
       {/* Logo */}
-      <div className="px-4 py-4 border-b border-white/10">
+      <div className="px-4 py-4 border-b border-white/[0.07]">
         <Link
           href={isSppdMode ? "/internal/sppd" : isKepegawaianMode ? "/internal/kepegawaian" : "/internal/portal"}
           className="flex items-center gap-3 group"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 border border-[#D9A400]/45 shadow-xs transition-transform duration-300 group-hover:scale-105">
+          <div className="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 ring-1 ring-[#D9A400]/40 shadow-sm transition-transform duration-300 group-hover:scale-105">
             <img src="/logo-lingga.png" alt="Logo Lingga" className="h-full w-auto object-contain" />
           </div>
           <div className="min-w-0">
@@ -161,10 +160,10 @@ export function Sidebar({ user }: { user: User | null }) {
         <div className="px-3 pt-3 pb-1">
           <Link
             href="/internal/profil"
-            className="px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 flex items-center gap-2.5 transition-all group"
+            className="px-2.5 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] flex items-center gap-2.5 transition-all duration-200 group"
             title="Lihat Profil Saya"
           >
-            <div className="w-8 h-8 rounded-full bg-[#D9A400] flex items-center justify-center text-[#13261C] text-xs font-bold shrink-0 overflow-hidden ring-2 ring-[#D9A400]/30">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F0CB5A] to-[#C69200] flex items-center justify-center text-[#13261C] text-xs font-bold shrink-0 overflow-hidden ring-2 ring-[#D9A400]/25">
               {user.foto_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.foto_url} alt={user.nama} className="w-full h-full object-cover" />
@@ -176,8 +175,9 @@ export function Sidebar({ user }: { user: User | null }) {
               <p className="text-white text-xs font-semibold truncate leading-tight group-hover:text-[#E8C252] transition-colors">
                 {user.nama}
               </p>
-              <p className="text-[#E8C252]/80 text-[10px] font-medium mt-0.5 truncate">
-                {ROLE_LABELS[role]}
+              <p className="text-white/55 text-[10px] font-medium mt-0.5 truncate flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                <span className="truncate">{ROLE_LABELS[role]}</span>
               </p>
             </div>
           </Link>
@@ -187,81 +187,92 @@ export function Sidebar({ user }: { user: User | null }) {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-3 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {navItems.map((group) => (
-          <div key={group.group} className={isCompactMode ? "mb-3.5" : "mb-4"}>
-            <p className="text-white/40 text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 mb-1.5">
+          <div key={group.group} className={isCompactMode ? "mb-4" : "mb-5"}>
+            <p className="text-white/35 text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 mb-1.5">
               {group.group}
             </p>
-            {group.items.map((item) => {
-              const hasAccess = canAccessInternalRoute(role, item.href)
-              const isActive = (() => {
-                if (!hasAccess) return false
-                if (pathname === item.href) return true
-                if (item.href === "/internal/sppd" || item.href === "/internal/kepegawaian") return false
-                if (item.href === "/internal/surat") {
-                  return pathname.startsWith("/internal/surat/") && !pathname.startsWith("/internal/surat/baru")
-                }
-                return pathname.startsWith(item.href + "/")
-              })()
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const hasAccess = canAccessInternalRoute(role, item.href)
+                const isActive = (() => {
+                  if (!hasAccess) return false
+                  if (pathname === item.href) return true
+                  if (item.href === "/internal/sppd" || item.href === "/internal/kepegawaian") return false
+                  if (item.href === "/internal/surat") {
+                    return pathname.startsWith("/internal/surat/") && !pathname.startsWith("/internal/surat/baru")
+                  }
+                  return pathname.startsWith(item.href + "/")
+                })()
 
-              if (!hasAccess) {
+                if (!hasAccess) {
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => setDeniedItem(item)}
+                      title={`${item.label} (Tidak Mempunyai Akses)`}
+                      className={cn(
+                        "group relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium transition-all duration-200 w-full text-left cursor-pointer",
+                        isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13px]",
+                        "text-white/35 hover:text-white/70 hover:bg-white/[0.035]"
+                      )}
+                    >
+                      <item.icon className="w-4 h-4 shrink-0 text-white/30 group-hover:text-white/55 transition-colors" />
+                      <span className="truncate">{item.label}</span>
+                      <Lock className="w-3 h-3 ml-auto shrink-0 text-white/25 group-hover:text-[#E8C252]/75 transition-colors" />
+                    </button>
+                  )
+                }
+
                 return (
-                  <button
+                  <Link
                     key={item.href}
-                    type="button"
-                    onClick={() => setDeniedItem(item)}
-                    title={`${item.label} (Tidak Mempunyai Akses)`}
+                    href={item.href}
                     className={cn(
-                      "relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium mb-0.5 transition-all duration-200 w-full text-left cursor-pointer",
-                      isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
-                      "text-white/40 border border-transparent hover:bg-white/[0.04] hover:text-white/65"
+                      "group relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium transition-all duration-200",
+                      isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13px]",
+                      isActive
+                        ? "bg-gradient-to-r from-[#D9A400]/18 via-white/[0.07] to-transparent text-white font-semibold"
+                        : "text-white/65 hover:bg-white/[0.045] hover:text-white"
                     )}
                   >
-                    <item.icon className="w-4 h-4 shrink-0 text-white/35" />
-                    <span className="truncate">{item.label}</span>
-                    <Lock className="w-3.5 h-3.5 ml-auto shrink-0 text-[#E8C252]/55" />
-                  </button>
-                )
-              }
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium mb-0.5 transition-all duration-200",
-                    isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
-                    isActive
-                      ? "bg-white/[0.13] text-white border border-[#D9A400]/45 shadow-[0_8px_20px_-12px_rgba(217,164,0,0.65)]"
-                      : "text-white/65 border border-transparent hover:bg-white/[0.06] hover:text-white hover:translate-x-1"
-                  )}
-                >
-                  {isActive && (
-                    <span
-                      className="w-1 h-4 rounded-full bg-[#D9A400] shrink-0 -ml-0.5"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <item.icon
-                    className={cn(
-                      "w-4 h-4 shrink-0 transition-colors",
-                      isActive ? "text-[#E8C252]" : "text-white/60"
+                    {isActive && (
+                      <span
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-gradient-to-b from-[#F6EACB] to-[#D9A400] shadow-[0_0_10px_rgba(232,194,82,0.75)]"
+                        aria-hidden="true"
+                      />
                     )}
-                  />
-                  <span className="truncate">{item.label}</span>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto shrink-0 text-[#E8C252]" />}
-                </Link>
-              )
-            })}
+                    <item.icon
+                      className={cn(
+                        "w-4 h-4 shrink-0 transition-all duration-200",
+                        isActive
+                          ? "text-[#E8C252]"
+                          : "text-white/50 group-hover:text-white/85 group-hover:scale-105"
+                      )}
+                    />
+                    <span className="truncate transition-transform duration-200 group-hover:translate-x-0.5">
+                      {item.label}
+                    </span>
+                    {isActive && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#E8C252] ml-auto shrink-0 shadow-[0_0_8px_#E8C252]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
           </div>
         ))}
       </nav>
 
       {/* Logout */}
-      <div className="relative px-3 py-3 border-t border-white/10 overflow-hidden">
+      <div className="relative px-3 py-3 border-t border-white/[0.07] overflow-hidden">
         <TampukManggisMark className="w-16 h-16 text-[#D9A400]/10 absolute -right-4 -bottom-4 pointer-events-none" />
         <Link
           href="/internal/login"
-          className="relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 hover:bg-red-500/15 hover:text-red-200 border border-transparent hover:border-red-400/25 transition-all w-full"
+          className="relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-white/60 hover:bg-red-500/12 hover:text-red-200 transition-all w-full"
         >
           <LogOut className="w-4 h-4" />
           Keluar Sistem

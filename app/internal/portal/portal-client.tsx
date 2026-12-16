@@ -285,9 +285,9 @@ export function PortalClient({
         </div>
       )}
 
-      {/* Matriks 8 Modul Inti (Semua Tampil, Akses Berdasarkan Role) */}
+      {/* Matriks 8 Modul Inti (Bento Modern & Akses Berdasarkan Role) */}
       <div
-        className="animate-fade-up grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#13261C]/15 border border-[#13261C]/20 rounded-2xl overflow-hidden shadow-[0_24px_60px_-28px_rgba(19,38,28,0.28)]"
+        className="animate-fade-up grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
         style={{ animationDelay: "120ms" }}
       >
         {modules.map((mod) => {
@@ -297,20 +297,20 @@ export function PortalClient({
           const innerContent = (
             <div
               className={cn(
-                "group relative h-full min-h-[178px] p-5 flex flex-col justify-between transition-colors duration-300 overflow-hidden",
+                "group relative h-full min-h-[178px] p-5 rounded-2xl flex flex-col justify-between transition-all duration-300 overflow-hidden",
                 !hasAccess
-                  ? "bg-[#F4EFE3] hover:bg-[#ECE4D1] text-[#13261C]/65 cursor-pointer"
+                  ? "bg-white/55 backdrop-blur-md border border-[#13261C]/[0.08] hover:bg-white/80 hover:border-[#13261C]/15 text-[#13261C]/60 shadow-[0_2px_10px_-6px_rgba(19,38,28,0.06)] cursor-pointer"
                   : isOpenActive
-                  ? "bg-white/95 hover:bg-[#13261C] text-[#13261C] hover:text-white cursor-pointer"
-                  : "bg-[#FBF8F0] hover:bg-[#F4EEDD] text-[#13261C]/80 cursor-pointer"
+                  ? "bg-white/95 backdrop-blur-md border border-[#13261C]/10 hover:border-[#13261C] hover:bg-[#13261C] text-[#13261C] hover:text-white shadow-[0_4px_20px_-10px_rgba(19,38,28,0.14)] hover:shadow-[0_22px_40px_-16px_rgba(19,38,28,0.35)] hover:-translate-y-0.5 cursor-pointer"
+                  : "bg-[#FFFCF5]/90 backdrop-blur-md border border-[#D9A400]/22 hover:border-[#D9A400]/45 hover:bg-[#FAF3E1] text-[#13261C]/85 shadow-[0_2px_12px_-6px_rgba(19,38,28,0.08)] cursor-pointer"
               )}
             >
               {/* Garis emas tipis di atas yang memanjang saat hover */}
               <div
                 className={cn(
-                  "absolute top-0 left-0 h-[3px] w-0 transition-all duration-500 ease-out group-hover:w-full",
+                  "absolute top-0 left-0 h-[2.5px] w-0 transition-all duration-500 ease-out group-hover:w-full",
                   !hasAccess
-                    ? "bg-[#13261C]/25"
+                    ? "bg-[#13261C]/20"
                     : isOpenActive
                     ? "bg-[#D9A400]"
                     : "bg-[#D9A400]/50"
@@ -323,7 +323,7 @@ export function PortalClient({
                   "w-20 h-20 absolute -right-4 -top-4 transition-all duration-700 pointer-events-none",
                   isOpenActive
                     ? "text-[#D9A400]/10 group-hover:text-[#D9A400]/20 group-hover:rotate-45 group-hover:scale-110"
-                    : "text-[#13261C]/[0.04] group-hover:rotate-12"
+                    : "text-[#13261C]/[0.035] group-hover:rotate-12"
                 )}
               />
 
@@ -342,8 +342,8 @@ export function PortalClient({
                   </span>
 
                   {!hasAccess ? (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold tracking-wide text-[#4A3E31]/65">
-                      <Lock className="w-3 h-3 text-[#8E6506]/75 shrink-0" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#13261C]/[0.05] text-[10px] font-semibold tracking-wide text-[#4A3E31]/65">
+                      <Lock className="w-2.5 h-2.5 text-[#8E6506]/75 shrink-0" />
                       <span>Terkunci</span>
                     </span>
                   ) : (
@@ -374,7 +374,7 @@ export function PortalClient({
                     className={cn(
                       "text-[11.5px] leading-relaxed transition-colors duration-300 line-clamp-3",
                       !hasAccess
-                        ? "text-[#4A3E31]/60"
+                        ? "text-[#4A3E31]/55"
                         : isOpenActive
                         ? "text-[#4A3E31]/80 group-hover:text-white/75"
                         : "text-[#4A3E31]/65"
@@ -390,8 +390,8 @@ export function PortalClient({
                 className={cn(
                   "relative mt-4 pt-3 border-t flex items-center justify-between gap-2 transition-colors duration-300",
                   isOpenActive
-                    ? "border-[#13261C]/10 group-hover:border-white/15"
-                    : "border-[#13261C]/10"
+                    ? "border-[#13261C]/[0.08] group-hover:border-white/15"
+                    : "border-[#13261C]/[0.07]"
                 )}
               >
                 <span
@@ -399,14 +399,14 @@ export function PortalClient({
                     "text-[10.5px] font-medium truncate transition-colors duration-300",
                     isOpenActive
                       ? "text-[#4A3E31]/65 group-hover:text-white/65"
-                      : "text-[#4A3E31]/55"
+                      : "text-[#4A3E31]/50"
                   )}
                 >
                   {mod.highlights.join(" · ")}
                 </span>
 
                 {!hasAccess ? (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider shrink-0 text-[#4A3E31]/70">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold tracking-wide shrink-0 text-[#4A3E31]/60 group-hover:text-[#13261C]/80 transition-colors">
                     <Lock className="w-3 h-3" />
                     <span>Terbatas</span>
                   </span>
@@ -432,7 +432,7 @@ export function PortalClient({
               <Link
                 key={mod.id}
                 href={mod.href}
-                className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D9A400]"
+                className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A400]"
               >
                 {innerContent}
               </Link>
@@ -450,7 +450,7 @@ export function PortalClient({
                   setUpcomingNotice(mod)
                 }
               }}
-              className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D9A400]"
+              className="block w-full text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A400]"
             >
               {innerContent}
             </button>
