@@ -4,6 +4,7 @@ import { useState, FormEvent, Suspense, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff, Lock, User, CheckCircle } from "lucide-react"
+import { PapanCantikRibbon, SongketBackdrop, TampukManggisMark, SelembayungDivider } from "@/components/ui/melayu-ornaments"
 
 function LoginForm() {
   const router = useRouter()
@@ -212,53 +213,64 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[#FDFBF7] flex">
-      {/* Left Panel - Branding (Hidden on mobile) */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-hijau items-center justify-center overflow-hidden">
-        {/* Subtle background pattern/gradient */}
-        <div className="absolute inset-0 bg-[url('/bg-pattern.svg')] opacity-10" />
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-hijau/80 to-transparent mix-blend-multiply" />
-        
-        <div className="relative z-10 p-12 max-w-lg text-white">
-          <div className="mb-8">
-            <div className="w-48 h-48 mb-6">
-              <img src="/logo-lingga.png" alt="Logo Lingga" className="w-full h-full object-contain drop-shadow-lg" />
+    <div className="min-h-screen bg-[#FAF6EC] flex relative overflow-hidden">
+      {/* Left Panel - Balai Melayu Branding (Hidden on mobile) */}
+      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#13261C] via-[#183124] to-[#0D1B14] items-center justify-center overflow-hidden border-r border-[#D9A400]/30">
+        <PapanCantikRibbon className="absolute top-0 inset-x-0 opacity-90 z-20" />
+        <SongketBackdrop className="absolute inset-0 opacity-20 mix-blend-screen" />
+        <TampukManggisMark className="w-64 h-64 text-[#D9A400]/10 absolute -right-16 -bottom-16 animate-float-slow pointer-events-none" />
+
+        <div className="relative z-10 p-12 max-w-lg text-white animate-fade-up">
+          <div className="mb-8 space-y-5">
+            <div className="w-36 h-36 rounded-3xl bg-white/95 p-4 shadow-2xl border border-[#D9A400]/45 flex items-center justify-center animate-float-slow">
+              <img src="/logo-lingga.png" alt="Logo Lingga" className="w-full h-full object-contain" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif font-medium leading-tight mb-4">
-              Sistem Informasi<br />Layanan Terpadu
-            </h1>
-            <p className="text-white/70 text-lg leading-relaxed font-light">
-              Portal administrasi dan manajemen pelayanan publik terpadu Kecamatan Temiang Pesisir.
-            </p>
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C252]">
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#D9A400]" />
+                <span>Balai Kerja Digital · Temiang Pesisir</span>
+              </div>
+              <h1 className="text-4xl md:text-5xl font-serif font-bold leading-tight text-white">
+                Sistem Informasi<br />Layanan Terpadu
+              </h1>
+              <SelembayungDivider className="max-w-xs" />
+              <p className="text-white/75 text-base leading-relaxed font-light">
+                Portal administrasi persuratan, pengaduan warga, dan SPPD Kecamatan Temiang Pesisir.
+              </p>
+            </div>
           </div>
-          
-          <div className="flex items-center gap-4 text-sm font-medium text-white/50 border-t border-white/10 pt-8 mt-12">
+
+          <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-wider text-[#E8C252]/80 border-t border-white/12 pt-6 mt-10">
             <span>&copy; {new Date().getFullYear()} POPMI KTP</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-kuning/50" />
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#D9A400]" />
             <span>Kabupaten Lingga</span>
           </div>
         </div>
       </div>
 
       {/* Right Panel - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-[400px]">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative">
+        <SongketBackdrop className="absolute inset-0 opacity-60 pointer-events-none" />
+        <div className="w-full max-w-[420px] relative z-10 animate-fade-up bg-white/95 backdrop-blur-xs border border-[#13261C]/12 rounded-3xl p-7 sm:p-9 shadow-[0_24px_60px_-28px_rgba(19,38,28,0.28)]">
           {/* Mobile Header (Shows only on small screens) */}
-          <div className="lg:hidden text-center mb-10">
-            <div className="inline-flex items-center justify-center w-40 h-40 mb-4">
-              <img src="/logo-lingga.png" alt="Logo Lingga" className="w-full h-full object-contain drop-shadow-md" />
+          <div className="lg:hidden text-center mb-8">
+            <div className="inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-[#FAF6EC] border border-[#D9A400]/35 p-3 mb-3">
+              <img src="/logo-lingga.png" alt="Logo Lingga" className="w-full h-full object-contain" />
             </div>
-            <h1 className="text-2xl font-serif font-medium text-hijau">POPMI KTP</h1>
+            <h1 className="text-2xl font-serif font-bold text-[#13261C]">POPMI KTP</h1>
+            <p className="text-[11px] uppercase tracking-widest text-[#8E6506] font-semibold mt-0.5">
+              Kecamatan Temiang Pesisir
+            </p>
           </div>
 
           <Suspense fallback={<div className="animate-pulse h-64 bg-gray-100 rounded-xl"></div>}>
             <LoginForm />
           </Suspense>
 
-          <div className="mt-12 text-center lg:text-left">
-            <a 
-              href="/publik" 
-              className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-hijau transition-colors group font-medium"
+          <div className="mt-8 pt-5 border-t border-[#13261C]/10 text-center lg:text-left">
+            <a
+              href="/publik"
+              className="inline-flex items-center gap-2 text-xs text-teks/60 hover:text-[#13261C] transition-colors group font-semibold uppercase tracking-wider"
             >
               <span className="group-hover:-translate-x-1 transition-transform">←</span>
               Kembali ke Portal Publik

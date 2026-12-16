@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils"
 import { getHeroBackgroundSettings } from "@/lib/data/hero-settings"
 import { HeroBackgroundSettingsManager } from "@/components/internal/hero-background-settings"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 
 export const revalidate = 0
 
@@ -94,139 +95,92 @@ export default async function PengaturanPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header Section */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 text-xs font-semibold text-teks/50">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Konfigurasi & Jejak Audit
-            </span>
-            <span>•</span>
-            <span>Kecamatan Temiang Pesisir</span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold font-serif text-hijau tracking-tight">
-            Pengaturan & Pemeliharaan Sistem
-          </h1>
-          <p className="text-xs sm:text-sm text-teks/60 mt-0.5">
-            Konfigurasi parameter operasional, modul integrasi, dan jejak audit aktivitas aparatur
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Link href="/internal/pengguna">
-            <Button className="bg-hijau hover:bg-hijau/90 text-white shadow-sm text-xs font-semibold cursor-pointer">
-              <Users className="w-4 h-4 mr-1.5" />
-              Kelola Pengguna ({totalUser || 0})
-            </Button>
+      {/* Header Balai Melayu + Status Sistem Terpadu */}
+      <EditorialHeader
+        eyebrow="Konfigurasi & Jejak Audit · Kecamatan Temiang Pesisir"
+        title="Pengaturan & Pemeliharaan Sistem"
+        subtitle="Konfigurasi parameter operasional, tampilan portal publik, dan jejak audit aktivitas aparatur."
+        actions={
+          <Link
+            href="/internal/pengguna"
+            className="inline-flex items-center gap-2 bg-[#D9A400] hover:bg-[#E8C252] text-[#13261C] font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all hover:-translate-y-0.5"
+          >
+            <Users className="w-4 h-4" />
+            <span>Kelola Pengguna ({totalUser || 0})</span>
           </Link>
-        </div>
-      </div>
-
-      {/* 3 Status & Health Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Database & Layanan</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <Database className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-            <p className="text-lg font-bold font-serif text-emerald-700">Online & Sinkron</p>
-          </div>
-          <p className="text-xs text-teks/50 mt-1">Supabase Cloud PostgreSQL</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Log Audit Tercatat</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-blue-700">{(totalLog || 0) + (combinedLogs.length || 0)}</p>
-          <p className="text-xs text-teks/50 mt-1">rekam jejak aktivitas aparatur</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Protokol Keamanan</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-lg font-bold font-serif text-purple-700">HttpOnly Session</p>
-          <p className="text-xs text-teks/50 mt-1">Enkripsi autentikasi RBAC aktif</p>
-        </div>
-      </div>
+        }
+        metrics={[
+          { label: "Database Cloud", value: "Online", hint: "Supabase PostgreSQL", accent: "emerald" },
+          { label: "Log Audit Tercatat", value: (totalLog || 0) + (combinedLogs.length || 0), hint: "rekam jejak aparatur", accent: "sky" },
+          { label: "Protokol Sesi", value: "RBAC Aktif", hint: "enkripsi autentikasi", accent: "gold" },
+        ]}
+      />
 
       {/* Modul Kustomisasi Background Animasi Hero Portal Publik (Superadmin & Admin) */}
       <HeroBackgroundSettingsManager initialSettings={heroSettings} />
 
-      {/* Grid Konfigurasi & Integrasi */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Grid Konfigurasi & Integrasi (1px hairline matrix) */}
+      <div className="animate-fade-up grid grid-cols-1 md:grid-cols-2 gap-px bg-[#13261C]/15 border border-[#13261C]/15 rounded-2xl overflow-hidden shadow-xs" style={{ animationDelay: "100ms" }}>
         {/* Modul Akses & Pengguna */}
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm space-y-4">
+        <div className="bg-white/95 p-6 space-y-4">
           <div className="flex items-start justify-between">
             <div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-xl bg-[#FAF6EC] border border-[#D9A400]/30 text-[#13261C] flex items-center justify-center mb-3">
                 <Users className="w-5 h-5" />
               </div>
-              <h2 className="font-bold font-serif text-lg text-hijau">Manajemen Hak Akses & Pengguna</h2>
+              <h2 className="font-bold font-serif text-lg text-[#13261C]">Manajemen Hak Akses & Pengguna</h2>
               <p className="text-xs text-teks/60 mt-0.5">
                 Konfigurasi akun pejabat, kasi penandatangan berita acara, staf, dan admin sistem.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FAF6EC] text-[#8E6506] border border-[#D9A400]/40">
               {totalUser || 0} Akun
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-gray-50/70 border border-gray-100 text-xs text-teks/70 space-y-2">
+          <div className="p-4 rounded-xl bg-[#FAF6EC]/70 border border-[#13261C]/10 text-xs text-teks/75 space-y-2">
             <p className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               Role terpisah: Super Admin, Admin, Camat, Sekretaris, Kasi, dan Staf Pelayanan.
             </p>
             <p className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               Spesimen tanda tangan digital (TTD) tersinkron otomatis ke berkas PDF sah.
             </p>
           </div>
 
-          <Link href="/internal/pengguna" className="inline-flex items-center gap-1.5 text-xs font-semibold text-hijau hover:text-emerald-700 transition-colors">
+          <Link href="/internal/pengguna" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#13261C] hover:text-[#8E6506] transition-colors">
             Buka Modul Manajemen Pengguna &rarr;
           </Link>
         </div>
 
         {/* Notifikasi & Integrasi Warga */}
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm space-y-4">
+        <div className="bg-white/95 p-6 space-y-4">
           <div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF6EC] border border-[#D9A400]/30 text-[#13261C] flex items-center justify-center mb-3">
               <BellRing className="w-5 h-5" />
             </div>
-            <h2 className="font-bold font-serif text-lg text-hijau">Kanal Integrasi & Notifikasi</h2>
+            <h2 className="font-bold font-serif text-lg text-[#13261C]">Kanal Integrasi & Notifikasi</h2>
             <p className="text-xs text-teks/60 mt-0.5">
               Status pengiriman pemberitahuan otomatis tindak lanjut pengaduan kepada warga.
             </p>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50/70 border border-gray-100">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF6EC]/70 border border-[#13261C]/10">
               <div>
-                <p className="text-xs font-semibold text-teks">WhatsApp Gateway API</p>
-                <p className="text-[11px] text-teks/50">Kirim status pengaduan via nomor WhatsApp pelapor</p>
+                <p className="text-xs font-semibold text-[#13261C]">WhatsApp Gateway API</p>
+                <p className="text-[11px] text-teks/55">Kirim status pengaduan via nomor WhatsApp pelapor</p>
               </div>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                 Siap Diintegrasi
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50/70 border border-gray-100">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF6EC]/70 border border-[#13261C]/10">
               <div>
-                <p className="text-xs font-semibold text-teks">Notifikasi Surat Sah (QR Code)</p>
-                <p className="text-[11px] text-teks/50">Verifikasi barcode otentikasi digital Camat</p>
+                <p className="text-xs font-semibold text-[#13261C]">Notifikasi Surat Sah (QR Code)</p>
+                <p className="text-[11px] text-teks/55">Verifikasi barcode otentikasi digital Camat</p>
               </div>
               <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Aktif
@@ -237,10 +191,10 @@ export default async function PengaturanPage() {
       </div>
 
       {/* Audit Log / Jejak Aktivitas */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+      <div className="animate-fade-up bg-white/95 rounded-2xl border border-[#13261C]/12 shadow-[0_14px_40px_-24px_rgba(19,38,28,0.22)] overflow-hidden" style={{ animationDelay: "160ms" }}>
+        <div className="px-6 py-4 border-b border-[#13261C]/10 flex items-center justify-between">
           <div>
-            <h2 className="font-bold font-serif text-lg text-hijau tracking-tight">
+            <h2 className="font-bold font-serif text-lg text-[#13261C] tracking-tight">
               Jejak Audit Aktivitas Sistem (Audit Trail)
             </h2>
             <p className="text-xs text-teks/50 mt-0.5">

@@ -3,16 +3,16 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kuning disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A400] disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-kuning text-teks hover:bg-kuning/90",
-        destructive: "bg-merah text-white hover:bg-merah/90",
-        outline: "border border-kuning text-teks hover:bg-kuning-muda",
-        secondary: "bg-hijau text-white hover:bg-hijau/90",
-        ghost: "hover:bg-kuning-muda text-teks",
-        link: "text-kuning underline-offset-4 hover:underline",
+        default: "bg-[#13261C] text-white hover:bg-[#1E3A2B] shadow-xs",
+        destructive: "bg-merah text-white hover:bg-merah/90 shadow-xs",
+        outline: "border border-[#13261C]/18 bg-white text-[#13261C] hover:bg-[#FAF6EC] hover:border-[#D9A400]/60",
+        secondary: "bg-[#D9A400] text-[#13261C] hover:bg-[#E8C252] shadow-xs",
+        ghost: "hover:bg-[#13261C]/8 text-[#13261C]",
+        link: "text-[#8E6506] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

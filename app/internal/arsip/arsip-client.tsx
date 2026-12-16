@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { JENIS_SURAT_LABELS, JenisSurat } from "@/lib/mock-data/surat"
 import { cn } from "@/lib/utils"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 
 export interface RealArsipItem {
   id: string
@@ -79,145 +80,96 @@ export function ArsipClient({ initialArsip }: { initialArsip: RealArsipItem[] })
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 text-xs font-semibold text-teks/50">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Repositori Dokumen Resmi
-            </span>
-            <span>•</span>
-            <span>Kecamatan Temiang Pesisir</span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold font-serif text-hijau tracking-tight">
-            Arsip Digital Surat & Rekomendasi
-          </h1>
-          <p className="text-xs sm:text-sm text-teks/60 mt-0.5">
-            Database berkas pelayanan yang telah sah diterbitkan dan ditandatangani Camat
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
+      {/* Header Balai Melayu + Metrik Terpadu */}
+      <EditorialHeader
+        eyebrow="Repositori Dokumen Resmi · Kecamatan Temiang Pesisir"
+        title="Arsip Digital Surat & Rekomendasi"
+        subtitle="Database berkas pelayanan yang telah sah diterbitkan dan ditandatangani Camat."
+        actions={
+          <button
+            type="button"
             onClick={() => window.print()}
-            className="border-gray-200 text-teks hover:bg-gray-50 text-xs shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition-colors cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5 mr-1.5 text-teks/70" />
-            Cetak Daftar Arsip
-          </Button>
-        </div>
-      </div>
+            <Printer className="w-3.5 h-3.5 text-[#E8C252]" />
+            <span>Cetak Daftar Arsip</span>
+          </button>
+        }
+        metrics={[
+          { label: "Total Arsip Terbit", value: totalArsip, hint: "dokumen sah", accent: "white" },
+          { label: "Terbit Bulan Ini", value: arsipBulanIni, hint: "disahkan bulan ini", accent: "gold" },
+          { label: "Otentikasi Camat", value: "100%", hint: "keabsahan digital", accent: "emerald" },
+        ]}
+      />
 
-      {/* 3 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Total Arsip Terbit</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <Archive className="w-4 h-4" />
-            </div>
+      {/* Unified Ledger Container */}
+      <div
+        className="animate-fade-up bg-white/95 rounded-2xl border border-[#13261C]/12 shadow-[0_14px_40px_-24px_rgba(19,38,28,0.22)] overflow-hidden"
+        style={{ animationDelay: "90ms" }}
+      >
+        <div className="p-4 border-b border-[#13261C]/10 flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Cari nomor surat, nama pemohon, perihal, atau desa..."
+              className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] transition-all"
+            />
           </div>
-          <p className="text-3xl font-extrabold font-serif text-hijau">{totalArsip}</p>
-          <p className="text-xs text-teks/50 mt-1">dokumen sah tersimpan</p>
-        </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Terbit Bulan Ini</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Calendar className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-blue-700">{arsipBulanIni}</p>
-          <p className="text-xs text-teks/50 mt-1">berkas disahkan bulan ini</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Otentikasi Camat</span>
-            <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-teal-700">100%</p>
-          <p className="text-xs text-teks/50 mt-1">keabsahan digital terverifikasi</p>
-        </div>
-      </div>
-
-      {/* Interactive Filter Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Cari nomor surat, nama pemohon, perihal, atau desa..."
-            className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau transition-all"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau cursor-pointer"
-          >
-            <option value="">Semua Tahun</option>
-            <option value="2026">Tahun 2026</option>
-            <option value="2025">Tahun 2025</option>
-          </select>
-
-          <select
-            value={selectedJenis}
-            onChange={(e) => setSelectedJenis(e.target.value)}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau max-w-[200px] cursor-pointer"
-          >
-            <option value="">Semua Jenis Layanan</option>
-            {Object.keys(JENIS_SURAT_LABELS).map((key) => (
-              <option key={key} value={key}>
-                {JENIS_SURAT_LABELS[key as JenisSurat]}
-              </option>
-            ))}
-          </select>
-
-          {(searchTerm || selectedYear || selectedJenis) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearchTerm("")
-                setSelectedYear("")
-                setSelectedJenis("")
-              }}
-              className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
-              Reset
-            </Button>
-          )}
-        </div>
-      </div>
+              <option value="">Semua Tahun</option>
+              <option value="2026">Tahun 2026</option>
+              <option value="2025">Tahun 2025</option>
+            </select>
 
-      {/* Table Arsip */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="font-bold font-serif text-lg text-hijau tracking-tight">
-              Daftar Dokumen Arsip Sah
-            </h2>
-            <p className="text-xs text-teks/50 mt-0.5">
-              Menampilkan {filteredArsip.length} dari {totalArsip} berkas resmi
-            </p>
+            <select
+              value={selectedJenis}
+              onChange={(e) => setSelectedJenis(e.target.value)}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] max-w-[200px] cursor-pointer"
+            >
+              <option value="">Semua Jenis Layanan</option>
+              {Object.keys(JENIS_SURAT_LABELS).map((key) => (
+                <option key={key} value={key}>
+                  {JENIS_SURAT_LABELS[key as JenisSurat]}
+                </option>
+              ))}
+            </select>
+
+            {(searchTerm || selectedYear || selectedJenis) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearchTerm("")
+                  setSelectedYear("")
+                  setSelectedJenis("")
+                }}
+                className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                Reset
+              </Button>
+            )}
           </div>
+        </div>
+
+        <div className="px-6 py-3 border-b border-gray-100 flex items-center justify-between">
+          <p className="text-xs text-teks/60 font-medium">
+            Menampilkan <strong className="text-[#13261C]">{filteredArsip.length}</strong> dari <strong className="text-[#13261C]">{totalArsip}</strong> berkas arsip sah
+          </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50/70 text-left text-[11px] uppercase tracking-wider text-teks/50 border-b border-gray-100">
+            <thead className="bg-[#FAF6EC] text-left text-[11px] uppercase tracking-wider text-teks/60 border-b border-[#D9A400]/25">
               <tr>
                 <th className="px-6 py-3.5 font-bold">Nomor Surat Resmi</th>
                 <th className="px-6 py-3.5 font-bold">Jenis Dokumen</th>

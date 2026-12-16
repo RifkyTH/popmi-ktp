@@ -41,6 +41,7 @@ import {
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { WordEditor } from "@/components/ui/word-editor"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 
 export function InformasiClient({
   initialData,
@@ -253,87 +254,42 @@ export function InformasiClient({
 
   return (
     <div className="space-y-6 pb-16">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-[#2F4A3C]/10 text-[#2F4A3C]">
-              <Newspaper className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-bold font-serif text-[#2F4A3C]">
-              Manajemen Publikasi &amp; Berita
-            </h1>
-          </div>
-          <p className="text-xs text-slate-500 max-w-2xl">
-            Kelola pengumuman resmi, berita kecamatan, agenda pelayanan, dan foto dokumentasi kegiatan untuk ditampilkan di portal publik POPMI KTP.
-          </p>
-        </div>
+      {/* Header Balai Melayu + Metrik Terpadu */}
+      <EditorialHeader
+        eyebrow="Publikasi & Berita Portal Warga · Kecamatan Temiang Pesisir"
+        title="Manajemen Publikasi & Berita"
+        subtitle="Kelola pengumuman resmi, berita kecamatan, agenda pelayanan, dan dokumentasi kegiatan."
+        actions={
+          <>
+            <Link
+              href="/publik/informasi"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-[#E8C252]" />
+              <span>Lihat Portal Publik</span>
+            </Link>
 
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/publik/informasi"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#2F4A3C] hover:bg-slate-50 transition-colors shadow-2xs"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Lihat Portal Publik</span>
-          </Link>
-
-          <button
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2F4A3C] hover:bg-[#23382D] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-[#D9A400]" />
-            <span>Tambah Informasi Baru</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Stats Counter Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Publikasi</p>
-            <p className="text-2xl font-bold text-slate-800 mt-0.5">{totalCount}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
-            <Layers className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">Terbit ke Publik</p>
-            <p className="text-2xl font-bold text-emerald-700 mt-0.5">{publishedCount}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold text-amber-600 uppercase tracking-wider">Tampil Slide Show</p>
-            <p className="text-2xl font-bold text-amber-600 mt-0.5">{headlineCount}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Draf Internal</p>
-            <p className="text-2xl font-bold text-slate-600 mt-0.5">{draftCount}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
-            <XCircle className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
+            <button
+              onClick={openCreateModal}
+              className="group relative overflow-hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D9A400] hover:bg-[#E8C252] text-[#13261C] text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+            >
+              <span className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-gold-sweep pointer-events-none" />
+              <Plus className="w-4 h-4 relative" />
+              <span className="relative">Tambah Informasi Baru</span>
+            </button>
+          </>
+        }
+        metrics={[
+          { label: "Total Publikasi", value: totalCount, hint: "artikel & pengumuman", accent: "white" },
+          { label: "Terbit ke Publik", value: publishedCount, hint: "aktif di portal", accent: "emerald" },
+          { label: "Tampil Slide Show", value: headlineCount, hint: "sorotan utama", accent: "gold" },
+          { label: "Draf Internal", value: draftCount, hint: "belum diterbitkan", accent: "sky" },
+        ]}
+      />
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+      <div className="animate-fade-up bg-white/95 p-4 rounded-2xl border border-[#13261C]/12 shadow-xs space-y-3" style={{ animationDelay: "90ms" }}>
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
           {/* Search Input */}
           <div className="relative w-full md:w-80">

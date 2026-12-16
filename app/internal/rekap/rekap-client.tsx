@@ -28,6 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button"
 import { JENIS_SURAT_LABELS, STATUS_LABELS, StatusSurat, JenisSurat } from "@/lib/mock-data/surat"
 import { cn } from "@/lib/utils"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 
 export interface RealSuratItem {
   id: string
@@ -247,157 +248,56 @@ export function RekapClient({ initialSurat }: { initialSurat: RealSuratItem[] })
   }
   return (
     <div className="space-y-6 pb-12 print:p-0">
-      {/* Top Header Card */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:border-none print:shadow-none print:p-0">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Data Real-Time Terhubung
-            </span>
-            <span className="text-xs text-teks/50 hidden sm:inline">• Terakhir sinkron: hari ini</span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold font-serif text-hijau tracking-tight">
-            Rekapitulasi & Statistik Pelayanan
-          </h1>
-          <p className="text-xs sm:text-sm text-teks/60 mt-0.5">
-            Laporan agregasi data pelayanan administrasi Kecamatan Temiang Pesisir, Kab. Lingga
-          </p>
-        </div>
+      {/* Header Balai Melayu + Metrik Terpadu */}
+      <EditorialHeader
+        eyebrow="Data Real-Time Terhubung · Kecamatan Temiang Pesisir"
+        title="Rekapitulasi & Statistik Pelayanan"
+        subtitle="Laporan agregasi data pelayanan administrasi Kecamatan Temiang Pesisir, Kabupaten Lingga."
+        className="print:hidden"
+        actions={
+          <>
+            <div className="flex items-center bg-white/10 border border-white/15 rounded-xl p-1">
+              <button
+                onClick={() => setSelectedYear("2026")}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer",
+                  selectedYear === "2026"
+                    ? "bg-[#D9A400] text-[#13261C] shadow-xs"
+                    : "text-white/75 hover:text-white"
+                )}
+              >
+                Tahun 2026
+              </button>
+              <button
+                onClick={() => setSelectedYear("semua")}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer",
+                  selectedYear === "semua"
+                    ? "bg-[#D9A400] text-[#13261C] shadow-xs"
+                    : "text-white/75 hover:text-white"
+                )}
+              >
+                Semua Tahun
+              </button>
+            </div>
 
-        {/* Action Controls & Filters */}
-        <div className="flex flex-wrap items-center gap-2.5 print:hidden">
-          <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1">
             <button
-              onClick={() => setSelectedYear("2026")}
-              className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer",
-                selectedYear === "2026"
-                  ? "bg-white text-hijau shadow-xs"
-                  : "text-teks/60 hover:text-teks"
-              )}
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition-colors cursor-pointer"
             >
-              Tahun 2026
+              <Printer className="w-3.5 h-3.5 text-[#E8C252]" />
+              <span>Cetak Laporan</span>
             </button>
-            <button
-              onClick={() => setSelectedYear("semua")}
-              className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer",
-                selectedYear === "semua"
-                  ? "bg-white text-hijau shadow-xs"
-                  : "text-teks/60 hover:text-teks"
-              )}
-            >
-              Semua Tahun
-            </button>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePrint}
-            className="border-gray-200 text-teks hover:bg-gray-50 shadow-xs cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5 mr-1.5 text-teks/70" />
-            Cetak Laporan
-          </Button>
-        </div>
-      </div>
-
-      {/* 4 KPI Metric Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1 */}
-        <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs hover:shadow-sm transition-all relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -z-0 opacity-60" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Total Surat Masuk</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <FileText className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold font-serif text-hijau">{totalSurat}</span>
-              <span className="text-xs text-teks/50 font-medium">berkas terdaftar</span>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-teks/60">
-              <span>Bulan berjalan:</span>
-              <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                +{suratBulanIni} bulan ini
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2 */}
-        <div className="bg-white rounded-2xl border border-blue-100 p-5 shadow-xs hover:shadow-sm transition-all relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-60" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Selesai & Diterbitkan</span>
-              <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold font-serif text-blue-700">{suratSelesai}</span>
-              <span className="text-xs text-teks/50 font-medium">surat sah</span>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-teks/60">
-              <span>Tingkat keberhasilan:</span>
-              <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
-                {persentaseSelesai}% tuntas
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3 */}
-        <div className="bg-white rounded-2xl border border-amber-100 p-5 shadow-xs hover:shadow-sm transition-all relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -z-0 opacity-60" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Dalam Proses / TTD</span>
-              <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold font-serif text-amber-600">{suratProses}</span>
-              <span className="text-xs text-teks/50 font-medium">antrean aktif</span>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-teks/60">
-              <span>Status antrean:</span>
-              <span className="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
-                {suratProses > 0 ? "Perlu tindakan" : "Semua tuntas"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4 */}
-        <div className="bg-white rounded-2xl border border-purple-100 p-5 shadow-xs hover:shadow-sm transition-all relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full -z-0 opacity-60" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Cakupan Wilayah</span>
-              <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                <Building2 className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold font-serif text-purple-700">3</span>
-              <span className="text-xs text-teks/50 font-medium">desa terlayani</span>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-teks/60">
-              <span>Kecamatan:</span>
-              <span className="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
-                Temiang Pesisir
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+        metrics={[
+          { label: "Total Surat Masuk", value: totalSurat, hint: `+${suratBulanIni} bulan ini`, accent: "white" },
+          { label: "Selesai & Terbit", value: suratSelesai, hint: `${persentaseSelesai}% tuntas`, accent: "emerald" },
+          { label: "Dalam Proses / TTD", value: suratProses, hint: suratProses > 0 ? "perlu tindakan" : "semua tuntas", accent: "gold" },
+          { label: "Cakupan Wilayah", value: "3 Desa", hint: "Tajur Biru · Temiang · P. Batang", accent: "sky" },
+        ]}
+      />
 
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

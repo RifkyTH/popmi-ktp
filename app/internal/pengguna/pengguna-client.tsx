@@ -26,6 +26,7 @@ import {
   AlertCircle
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 
 type Pengguna = {
   id: string
@@ -193,207 +194,29 @@ export function PenggunaClient({
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header Section */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 text-xs font-semibold text-teks/50">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Otoritas & Akses Pengguna
-            </span>
-            <span>•</span>
-            <span>Kecamatan Temiang Pesisir</span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold font-serif text-hijau tracking-tight">
-            Manajemen Pengguna & Otoritas Sistem
-          </h1>
-          <p className="text-xs sm:text-sm text-teks/60 mt-0.5">
-            Kelola hak akses aparatur, verifikator teknis, administrator, dan operator desa
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Button
+      {/* Header Balai Melayu + Metrik Terpadu */}
+      <EditorialHeader
+        eyebrow="Otoritas & Akses Pengguna · Kecamatan Temiang Pesisir"
+        title="Manajemen Pengguna & Otoritas"
+        subtitle="Kelola hak akses aparatur, verifikator teknis, administrator, dan impersonasi akun."
+        actions={
+          <button
+            type="button"
             onClick={() => setDialog({ open: true, mode: "tambah" })}
-            className="bg-hijau hover:bg-hijau/90 text-white shadow-sm text-xs font-semibold cursor-pointer"
+            className="group relative overflow-hidden inline-flex items-center gap-2 bg-[#D9A400] hover:bg-[#E8C252] text-[#13261C] font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
           >
-            <UserPlus className="w-4 h-4 mr-1.5" />
-            Tambah Pengguna Baru
-          </Button>
-        </div>
-      </div>
-
-      {/* 4 Summary KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Total Aparatur</span>
-            <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-hijau">{counts.total}</p>
-          <p className="text-xs text-teks/50 mt-1">seluruh akun terdaftar</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Akun Aktif</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-emerald-700">{counts.aktif}</p>
-          <p className="text-xs text-teks/50 mt-1">memiliki hak akses aktif</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Akun Nonaktif</span>
-            <div className="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center">
-              <XCircle className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-red-600">{counts.nonaktif}</p>
-          <p className="text-xs text-teks/50 mt-1">akses dibekukan sementara</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Variasi Role</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Shield className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-blue-700">{counts.roles}</p>
-          <p className="text-xs text-teks/50 mt-1">level otorisasi berbeda</p>
-        </div>
-      </div>
-
-      {/* Tabs Filter Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-3 shadow-sm flex flex-wrap items-center gap-1.5">
-        <button
-          onClick={() => handleTabChange("semua")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "semua"
-              ? "bg-hijau text-white shadow-xs"
-              : "text-teks/70 hover:bg-gray-100 hover:text-teks"
-          )}
-        >
-          Semua Pengguna ({counts.total})
-        </button>
-        <button
-          onClick={() => handleTabChange("pimpinan")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "pimpinan"
-              ? "bg-emerald-700 text-white shadow-xs"
-              : "text-teks/70 hover:bg-emerald-50 hover:text-emerald-800"
-          )}
-        >
-          Pimpinan & Camat ({penggunaList.filter((p) => p.role === "camat" || p.role === "sekretaris").length})
-        </button>
-        <button
-          onClick={() => handleTabChange("kasi")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "kasi"
-              ? "bg-blue-600 text-white shadow-xs"
-              : "text-teks/70 hover:bg-blue-50 hover:text-blue-700"
-          )}
-        >
-          Verifikator & Kasi (
-          {
-            penggunaList.filter((p) =>
-              ["kasi_pem", "kasi_ekbang", "kasi_kesos", "kasi", "kasi_ekobang", "kasi_kessos"].includes(p.role)
-            ).length
-          }
-          )
-        </button>
-        <button
-          onClick={() => handleTabChange("pelaksana")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "pelaksana"
-              ? "bg-amber-600 text-white shadow-xs"
-              : "text-teks/70 hover:bg-amber-50 hover:text-amber-700"
-          )}
-        >
-          Pelaksana & Staf ({penggunaList.filter((p) => p.role === "staf" || p.role === "petugas").length})
-        </button>
-        <button
-          onClick={() => handleTabChange("admin")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "admin"
-              ? "bg-purple-700 text-white shadow-xs"
-              : "text-teks/70 hover:bg-purple-50 hover:text-purple-700"
-          )}
-        >
-          Administrator ({penggunaList.filter((p) => p.role === "super_admin" || p.role === "admin").length})
-        </button>
-      </div>
-
-      {/* Toolbar Search & Selects */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
-          <input
-            type="text"
-            placeholder="Cari nama, username, jabatan, wilayah desa..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau transition-all"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <select
-            value={roleFilter}
-            onChange={(e) => {
-              setRoleFilter(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau max-w-[200px] cursor-pointer"
-          >
-            <option value="">Semua Otoritas (Role)</option>
-            {Object.entries(ROLE_LABELS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau cursor-pointer"
-          >
-            <option value="">Semua Status</option>
-            <option value="aktif">Hanya Aktif</option>
-            <option value="nonaktif">Hanya Nonaktif</option>
-          </select>
-
-          {isFiltered && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleResetFilters}
-              className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
-              Reset Filter
-            </Button>
-          )}
-        </div>
-      </div>
+            <span className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-gold-sweep pointer-events-none" />
+            <UserPlus className="w-4 h-4 relative" />
+            <span className="relative">Tambah Pengguna Baru</span>
+          </button>
+        }
+        metrics={[
+          { label: "Total Aparatur", value: counts.total, hint: "akun terdaftar", accent: "white" },
+          { label: "Akun Aktif", value: counts.aktif, hint: "akses aktif", accent: "emerald" },
+          { label: "Akun Nonaktif", value: counts.nonaktif, hint: "dibekukan", accent: "amber" },
+          { label: "Variasi Role", value: counts.roles, hint: "level otoritas", accent: "gold" },
+        ]}
+      />
 
       {/* Error Impersonate */}
       {impersonateError && (
@@ -411,22 +234,144 @@ export function PenggunaClient({
         </div>
       )}
 
-      {/* Tabel Pengguna */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="font-bold font-serif text-lg text-hijau tracking-tight">
-              Daftar Aparatur & Pengguna Sistem
-            </h2>
-            <p className="text-xs text-teks/50 mt-0.5">
-              Menampilkan {filtered.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filtered.length)} dari {filtered.length} pengguna
-            </p>
+      {/* Unified Architectural Ledger (Tabs + Search + Table) */}
+      <div
+        className="animate-fade-up bg-white/95 rounded-2xl border border-[#13261C]/12 shadow-[0_14px_40px_-24px_rgba(19,38,28,0.22)] overflow-hidden"
+        style={{ animationDelay: "90ms" }}
+      >
+        <div className="px-4 py-3 border-b border-[#13261C]/10 bg-[#FAF6EC]/60 flex flex-wrap items-center gap-1.5">
+          <button
+            onClick={() => handleTabChange("semua")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "semua"
+                ? "bg-[#13261C] text-white shadow-xs"
+                : "text-teks/70 hover:bg-white hover:text-[#13261C]"
+            )}
+          >
+            Semua Pengguna ({counts.total})
+          </button>
+          <button
+            onClick={() => handleTabChange("pimpinan")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "pimpinan"
+                ? "bg-emerald-700 text-white shadow-xs"
+                : "text-teks/70 hover:bg-emerald-50 hover:text-emerald-800"
+            )}
+          >
+            Pimpinan & Camat ({penggunaList.filter((p) => p.role === "camat" || p.role === "sekretaris").length})
+          </button>
+          <button
+            onClick={() => handleTabChange("kasi")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "kasi"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-teks/70 hover:bg-blue-50 hover:text-blue-700"
+            )}
+          >
+            Verifikator & Kasi (
+            {
+              penggunaList.filter((p) =>
+                ["kasi_pem", "kasi_ekbang", "kasi_kesos", "kasi", "kasi_ekobang", "kasi_kessos"].includes(p.role)
+              ).length
+            }
+            )
+          </button>
+          <button
+            onClick={() => handleTabChange("pelaksana")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "pelaksana"
+                ? "bg-[#D9A400] text-[#13261C] shadow-xs"
+                : "text-teks/70 hover:bg-amber-50 hover:text-amber-800"
+            )}
+          >
+            Pelaksana & Staf ({penggunaList.filter((p) => p.role === "staf" || p.role === "petugas").length})
+          </button>
+          <button
+            onClick={() => handleTabChange("admin")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "admin"
+                ? "bg-purple-700 text-white shadow-xs"
+                : "text-teks/70 hover:bg-purple-50 hover:text-purple-700"
+            )}
+          >
+            Administrator ({penggunaList.filter((p) => p.role === "super_admin" || p.role === "admin").length})
+          </button>
+        </div>
+
+        {/* Toolbar Search & Selects */}
+        <div className="p-4 border-b border-[#13261C]/10 flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
+            <input
+              type="text"
+              placeholder="Cari nama, username, jabatan, wilayah desa..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] transition-all"
+            />
           </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <select
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] max-w-[200px] cursor-pointer"
+            >
+              <option value="">Semua Otoritas (Role)</option>
+              {Object.entries(ROLE_LABELS).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] cursor-pointer"
+            >
+              <option value="">Semua Status</option>
+              <option value="aktif">Hanya Aktif</option>
+              <option value="nonaktif">Hanya Nonaktif</option>
+            </select>
+
+            {isFiltered && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleResetFilters}
+                className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                Reset Filter
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="px-6 py-3 border-b border-gray-100 flex items-center justify-between">
+          <p className="text-xs text-teks/60 font-medium">
+            Menampilkan <strong className="text-[#13261C]">{filtered.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, filtered.length)}</strong> dari <strong className="text-[#13261C]">{filtered.length}</strong> pengguna
+          </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50/70 text-left text-[11px] uppercase tracking-wider text-teks/50 border-b border-gray-100">
+            <thead className="bg-[#FAF6EC] text-left text-[11px] uppercase tracking-wider text-teks/60 border-b border-[#D9A400]/25">
               <tr>
                 <th className="px-6 py-3.5 font-bold">Aparatur / Nama</th>
                 <th className="px-6 py-3.5 font-bold">Username Akun</th>

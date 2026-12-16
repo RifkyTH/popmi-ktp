@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import type { User, UserRole } from "@/lib/auth"
+import { PapanCantikRibbon, TampukManggisMark } from "@/components/ui/melayu-ornaments"
 import {
   LayoutDashboard,
   LayoutGrid,
@@ -165,17 +166,25 @@ export function Sidebar({ user }: { user: User | null }) {
   const navItems = isSppdMode ? getSppdNavItems() : getNavItems(role)
 
   return (
-    <aside className="w-64 shrink-0 bg-hijau h-full flex-1 flex flex-col shadow-xl lg:shadow-none">
+    <aside className="w-64 shrink-0 bg-gradient-to-b from-[#13261C] via-[#102018] to-[#0B1711] border-r border-[#D9A400]/20 h-full flex-1 flex flex-col shadow-2xl lg:shadow-none relative overflow-hidden">
+      {/* Ornamen lisplang Papan Cantik */}
+      <PapanCantikRibbon className="opacity-85 shrink-0" />
+
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-white/10">
-        <Link href={isSppdMode ? "/internal/sppd" : "/internal/portal"} className="flex items-center gap-2.5">
-          <div className="h-10 shrink-0 flex items-center justify-center">
+      <div className="px-4 py-4 border-b border-white/10">
+        <Link
+          href={isSppdMode ? "/internal/sppd" : "/internal/portal"}
+          className="flex items-center gap-3 group"
+        >
+          <div className="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 border border-[#D9A400]/45 shadow-xs transition-transform duration-300 group-hover:scale-105">
             <img src="/logo-lingga.png" alt="Logo Lingga" className="h-full w-auto object-contain" />
           </div>
-          <div>
-            <p className="text-white font-bold text-sm leading-none">POPMI KTP</p>
-            <p className="text-white/50 text-xs mt-0.5">
-              {isSppdMode ? "Modul SPPD · e-TEPI" : "Internal Kecamatan"}
+          <div className="min-w-0">
+            <p className="text-white font-serif font-bold text-sm leading-none tracking-tight">
+              POPMI KTP
+            </p>
+            <p className="text-[#E8C252] text-[10px] font-semibold uppercase tracking-[0.14em] mt-1 truncate">
+              {isSppdMode ? "Modul SPPD · e-TEPI" : "Temiang Pesisir"}
             </p>
           </div>
         </Link>
@@ -183,31 +192,37 @@ export function Sidebar({ user }: { user: User | null }) {
 
       {/* User Info */}
       {user && (
-        <Link
-          href="/internal/profil"
-          className="px-4 py-3 border-b border-white/10 flex items-center gap-2.5 hover:bg-white/5 transition-colors group"
-          title="Lihat Profil Saya"
-        >
-          <div className="w-8 h-8 rounded-full bg-kuning flex items-center justify-center text-teks text-xs font-bold shrink-0 overflow-hidden border border-white/20">
-            {user.foto_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.foto_url} alt={user.nama} className="w-full h-full object-cover" />
-            ) : (
-              <span>{user.nama.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase()}</span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <p className="text-white text-xs font-semibold truncate leading-tight group-hover:text-kuning transition-colors">{user.nama}</p>
-            <p className="text-white/50 text-[10px] mt-0.5">{ROLE_LABELS[role]}</p>
-          </div>
-        </Link>
+        <div className="px-3 pt-3 pb-1">
+          <Link
+            href="/internal/profil"
+            className="px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 flex items-center gap-2.5 transition-all group"
+            title="Lihat Profil Saya"
+          >
+            <div className="w-8 h-8 rounded-full bg-[#D9A400] flex items-center justify-center text-[#13261C] text-xs font-bold shrink-0 overflow-hidden ring-2 ring-[#D9A400]/30">
+              {user.foto_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.foto_url} alt={user.nama} className="w-full h-full object-cover" />
+              ) : (
+                <span>{user.nama.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase()}</span>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-white text-xs font-semibold truncate leading-tight group-hover:text-[#E8C252] transition-colors">
+                {user.nama}
+              </p>
+              <p className="text-[#E8C252]/80 text-[10px] font-medium mt-0.5 truncate">
+                {ROLE_LABELS[role]}
+              </p>
+            </div>
+          </Link>
+        </div>
       )}
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-3 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {navItems.map((group) => (
-          <div key={group.group} className={isSppdMode ? "mb-3.5" : "mb-5"}>
-            <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest px-2 mb-1">
+          <div key={group.group} className={isSppdMode ? "mb-3.5" : "mb-4"}>
+            <p className="text-white/40 text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 mb-1.5">
               {group.group}
             </p>
             {group.items.map((item) => {
@@ -225,16 +240,27 @@ export function Sidebar({ user }: { user: User | null }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2.5 px-2.5 rounded-lg font-medium mb-0.5 transition-all duration-200",
-                    isSppdMode ? "py-1.5 text-[13px]" : "py-2 text-sm",
+                    "relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium mb-0.5 transition-all duration-200",
+                    isSppdMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
                     isActive
-                      ? "bg-kuning text-teks shadow-xs"
-                      : "text-white/75 hover:bg-white/10 hover:text-white hover:translate-x-0.5"
+                      ? "bg-white/[0.13] text-white border border-[#D9A400]/45 shadow-[0_8px_20px_-12px_rgba(217,164,0,0.65)]"
+                      : "text-white/65 border border-transparent hover:bg-white/[0.06] hover:text-white hover:translate-x-1"
                   )}
                 >
-                  <item.icon className="w-4 h-4 shrink-0" />
+                  {isActive && (
+                    <span
+                      className="w-1 h-4 rounded-full bg-[#D9A400] shrink-0 -ml-0.5"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <item.icon
+                    className={cn(
+                      "w-4 h-4 shrink-0 transition-colors",
+                      isActive ? "text-[#E8C252]" : "text-white/60"
+                    )}
+                  />
                   <span className="truncate">{item.label}</span>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto shrink-0" />}
+                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto shrink-0 text-[#E8C252]" />}
                 </Link>
               )
             })}
@@ -243,13 +269,14 @@ export function Sidebar({ user }: { user: User | null }) {
       </nav>
 
       {/* Logout */}
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="relative px-3 py-3 border-t border-white/10 overflow-hidden">
+        <TampukManggisMark className="w-16 h-16 text-[#D9A400]/10 absolute -right-4 -bottom-4 pointer-events-none" />
         <Link
           href="/internal/login"
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors w-full"
+          className="relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 hover:bg-red-500/15 hover:text-red-200 border border-transparent hover:border-red-400/25 transition-all w-full"
         >
           <LogOut className="w-4 h-4" />
-          Keluar
+          Keluar Sistem
         </Link>
       </div>
     </aside>

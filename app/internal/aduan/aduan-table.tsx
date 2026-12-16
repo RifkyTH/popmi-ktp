@@ -30,6 +30,7 @@ import {
   Layers,
   ShieldAlert
 } from "lucide-react"
+import { EditorialHeader } from "@/components/internal/editorial-header"
 import { Button } from "@/components/ui/button"
 import { 
   STATUS_PENGADUAN_LABELS, 
@@ -301,252 +302,190 @@ export function AduanTable({ initialData }: { initialData: PengaduanItem[] }) {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header Section */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 text-xs font-semibold text-teks/50">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Layanan Aspirasi & Pengaduan Warga
-            </span>
-            <span>•</span>
-            <span>Kecamatan Temiang Pesisir</span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold font-serif text-hijau tracking-tight">
-            Pengaduan & Aspirasi Masyarakat
-          </h1>
-          <p className="text-xs sm:text-sm text-teks/60 mt-0.5">
-            Saluran penanganan aspirasi, keluhan fasilitas umum, dan laporan warga 3 desa
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {initialData.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsDeleteAllOpen(true)}
-              className="text-xs text-red-600 border-red-200 hover:bg-red-50 cursor-pointer"
+      {/* Header Balai Melayu + Metrik Terpadu */}
+      <EditorialHeader
+        eyebrow="Layanan Aspirasi & Pengaduan Warga · Kecamatan Temiang Pesisir"
+        title="Pengaduan & Aspirasi Masyarakat"
+        subtitle="Saluran penanganan aspirasi, keluhan fasilitas umum, dan laporan warga 3 desa binaan."
+        actions={
+          <>
+            {initialData.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsDeleteAllOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-100 border border-red-300/30 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus Semua</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="group relative overflow-hidden inline-flex items-center gap-2 bg-[#D9A400] hover:bg-[#E8C252] text-[#13261C] font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-              Hapus Semua
-            </Button>
-          )}
+              <span className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-gold-sweep pointer-events-none" />
+              <Plus className="w-4 h-4 relative" />
+              <span className="relative">Catat Aduan Baru</span>
+            </button>
+          </>
+        }
+        metrics={[
+          { label: "Total Aduan Masuk", value: counts.total, hint: "keseluruhan laporan", accent: "white" },
+          { label: "Menunggu Verifikasi", value: counts.pending, hint: `${counts.masuk} masuk · ${counts.verifikasi} verifikasi`, accent: "gold" },
+          { label: "Sedang Ditangani", value: counts.proses, hint: "tim kecamatan", accent: "sky" },
+          { label: "Selesai Ditangani", value: counts.selesai, hint: "aspirasi tuntas", accent: "emerald" },
+        ]}
+      />
 
-          <Button
-            size="sm"
-            onClick={handleOpenCreate}
-            className="bg-hijau hover:bg-hijau/90 text-white shadow-sm text-xs font-semibold cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Catat Aduan Baru
-          </Button>
-        </div>
-      </div>
-
-      {/* 4 Summary KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Total Aduan Masuk</span>
-            <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center">
-              <MessageSquare className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-hijau">{counts.total}</p>
-          <p className="text-xs text-teks/50 mt-1">keseluruhan laporan warga</p>
-        </div>
-
-        <div className={cn(
-          "bg-white rounded-2xl border p-5 shadow-xs transition-all",
-          counts.pending > 0 ? "border-amber-300 bg-amber-50/20 ring-1 ring-amber-200" : "border-gray-200/80"
-        )}>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Menunggu Verifikasi</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-amber-700">{counts.pending}</p>
-          <p className="text-xs text-amber-700/80 font-medium mt-1">
-            {counts.masuk} masuk • {counts.verifikasi} verifikasi
-          </p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Sedang Ditindaklanjuti</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-blue-700">{counts.proses}</p>
-          <p className="text-xs text-teks/50 mt-1">dalam penanganan tim kecamatan</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teks/50">Selesai Ditangani</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-3xl font-extrabold font-serif text-emerald-700">{counts.selesai}</p>
-          <p className="text-xs text-teks/50 mt-1">aspirasi tuntas terselesaikan</p>
-        </div>
-      </div>
-
-      {/* Tabs Filter Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-3 shadow-sm flex flex-wrap items-center gap-1.5">
-        <button
-          onClick={() => handleTabChange("semua")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "semua"
-              ? "bg-hijau text-white shadow-xs"
-              : "text-teks/70 hover:bg-gray-100 hover:text-teks"
-          )}
-        >
-          Semua Aduan ({counts.total})
-        </button>
-        <button
-          onClick={() => handleTabChange("masuk")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "masuk"
-              ? "bg-gray-800 text-white shadow-xs"
-              : "text-teks/70 hover:bg-gray-100 hover:text-teks"
-          )}
-        >
-          Menunggu ({counts.masuk})
-        </button>
-        <button
-          onClick={() => handleTabChange("verifikasi")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "verifikasi"
-              ? "bg-blue-600 text-white shadow-xs"
-              : "text-teks/70 hover:bg-blue-50 hover:text-blue-700"
-          )}
-        >
-          Verifikasi ({counts.verifikasi})
-        </button>
-        <button
-          onClick={() => handleTabChange("proses")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "proses"
-              ? "bg-amber-600 text-white shadow-xs"
-              : "text-teks/70 hover:bg-amber-50 hover:text-amber-700"
-          )}
-        >
-          Diproses ({counts.proses})
-        </button>
-        <button
-          onClick={() => handleTabChange("selesai")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-            activeTab === "selesai"
-              ? "bg-emerald-600 text-white shadow-xs"
-              : "text-teks/70 hover:bg-emerald-50 hover:text-emerald-700"
-          )}
-        >
-          Selesai ({counts.selesai})
-        </button>
-        {counts.ditolak > 0 && (
+      {/* Unified Architectural Ledger (Tabs + Search + Table) */}
+      <div
+        className="animate-fade-up bg-white/95 rounded-2xl border border-[#13261C]/12 shadow-[0_14px_40px_-24px_rgba(19,38,28,0.22)] overflow-hidden"
+        style={{ animationDelay: "90ms" }}
+      >
+        <div className="px-4 py-3 border-b border-[#13261C]/10 bg-[#FAF6EC]/60 flex flex-wrap items-center gap-1.5">
           <button
-            onClick={() => handleTabChange("ditolak")}
+            onClick={() => handleTabChange("semua")}
             className={cn(
               "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-              activeTab === "ditolak"
-                ? "bg-red-600 text-white shadow-xs"
-                : "text-teks/70 hover:bg-red-50 hover:text-red-700"
+              activeTab === "semua"
+                ? "bg-[#13261C] text-white shadow-xs"
+                : "text-teks/70 hover:bg-white hover:text-[#13261C]"
             )}
           >
-            Ditolak ({counts.ditolak})
+            Semua Aduan ({counts.total})
           </button>
-        )}
-      </div>
-
-      {/* Search & Dropdown Filter Bar */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value)
-              setCurrentPage(1)
-            }}
-            placeholder="Cari nomor tiket, nama warga, isi keluhan, patokan lokasi..."
-            className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau transition-all"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <select
-            value={desaFilter}
-            onChange={(e) => {
-              setDesaFilter(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau cursor-pointer"
+          <button
+            onClick={() => handleTabChange("masuk")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "masuk"
+                ? "bg-gray-800 text-white shadow-xs"
+                : "text-teks/70 hover:bg-white hover:text-teks"
+            )}
           >
-            <option value="">Semua Wilayah Desa</option>
-            {DESA_OPTIONS.map((d) => (
-              <option key={d} value={d}>
-                Desa {d}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={kategoriFilter}
-            onChange={(e) => {
-              setKategoriFilter(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="text-xs sm:text-sm bg-gray-50/70 border border-gray-200 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-hijau/20 focus:border-hijau max-w-[210px] cursor-pointer"
+            Menunggu ({counts.masuk})
+          </button>
+          <button
+            onClick={() => handleTabChange("verifikasi")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "verifikasi"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-teks/70 hover:bg-blue-50 hover:text-blue-700"
+            )}
           >
-            <option value="">Semua Kategori</option>
-            {Object.entries(KATEGORI_LABELS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-
-          {isFiltered && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleResetFilters}
-              className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+            Verifikasi ({counts.verifikasi})
+          </button>
+          <button
+            onClick={() => handleTabChange("proses")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "proses"
+                ? "bg-[#D9A400] text-[#13261C] shadow-xs"
+                : "text-teks/70 hover:bg-amber-50 hover:text-amber-800"
+            )}
+          >
+            Diproses ({counts.proses})
+          </button>
+          <button
+            onClick={() => handleTabChange("selesai")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+              activeTab === "selesai"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-teks/70 hover:bg-emerald-50 hover:text-emerald-700"
+            )}
+          >
+            Selesai ({counts.selesai})
+          </button>
+          {counts.ditolak > 0 && (
+            <button
+              onClick={() => handleTabChange("ditolak")}
+              className={cn(
+                "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer",
+                activeTab === "ditolak"
+                  ? "bg-red-600 text-white shadow-xs"
+                  : "text-teks/70 hover:bg-red-50 hover:text-red-700"
+              )}
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
-              Reset Filter
-            </Button>
+              Ditolak ({counts.ditolak})
+            </button>
           )}
         </div>
-      </div>
 
-      {/* Main Table */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="font-bold font-serif text-lg text-hijau tracking-tight">
-              Daftar Laporan & Keluhan Warga
-            </h2>
-            <p className="text-xs text-teks/50 mt-0.5">
-              Menampilkan {filteredData.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filteredData.length)} dari {filteredData.length} laporan
-            </p>
+        {/* Search & Dropdown Filter Bar */}
+        <div className="p-4 border-b border-[#13261C]/10 flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-teks/40" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
+                setCurrentPage(1)
+              }}
+              placeholder="Cari nomor tiket, nama warga, isi keluhan, patokan lokasi..."
+              className="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] transition-all"
+            />
           </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <select
+              value={desaFilter}
+              onChange={(e) => {
+                setDesaFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] cursor-pointer"
+            >
+              <option value="">Semua Wilayah Desa</option>
+              {DESA_OPTIONS.map((d) => (
+                <option key={d} value={d}>
+                  Desa {d}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={kategoriFilter}
+              onChange={(e) => {
+                setKategoriFilter(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="text-xs sm:text-sm bg-[#FAF6EC]/60 border border-[#13261C]/15 rounded-xl px-3 py-2 text-teks focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C] max-w-[210px] cursor-pointer"
+            >
+              <option value="">Semua Kategori</option>
+              {Object.entries(KATEGORI_LABELS).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            {isFiltered && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleResetFilters}
+                className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1" />
+                Reset Filter
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="px-6 py-3 border-b border-gray-100 flex items-center justify-between">
+          <p className="text-xs text-teks/60 font-medium">
+            Menampilkan <strong className="text-[#13261C]">{filteredData.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, filteredData.length)}</strong> dari <strong className="text-[#13261C]">{filteredData.length}</strong> laporan
+          </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50/70 text-left text-[11px] uppercase tracking-wider text-teks/50 border-b border-gray-100">
+            <thead className="bg-[#FAF6EC] text-left text-[11px] uppercase tracking-wider text-teks/60 border-b border-[#D9A400]/25">
               <tr>
                 <th className="px-6 py-3.5 font-bold">Tiket & Tanggal</th>
                 <th className="px-6 py-3.5 font-bold">Pelapor & Kontak</th>
