@@ -66,7 +66,7 @@ export default async function InternalPortalPage() {
       {/* Top Institutional Bar & Papan Cantik */}
       <header className="relative z-20">
         <div className="bg-[#13261C] text-white px-4 sm:px-6 lg:px-8 py-2.5 border-b border-[#D9A400]/25">
-          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
             {/* Brand */}
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-white/95 p-1 flex items-center justify-center shrink-0 border border-[#D9A400]/40">
@@ -169,7 +169,7 @@ export default async function InternalPortalPage() {
       <div className="relative z-10 mt-4">
         <OmbakPesisir />
         <footer className="bg-[#13261C] text-white/75 py-4 px-4 sm:px-8 border-t border-[#D9A400]/20">
-          <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
             <span>
               Kantor Camat Temiang Pesisir · Desa Tajur Biru, Kabupaten Lingga
             </span>

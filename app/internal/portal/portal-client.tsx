@@ -9,7 +9,15 @@ import { cn } from "@/lib/utils"
 
 export type CoreModule = {
   num: string
-  id: "pelayanan" | "pengaduan" | "keuangan" | "sppd"
+  id:
+    | "pelayanan"
+    | "pengaduan"
+    | "keuangan"
+    | "sppd"
+    | "disposisi"
+    | "pemerintahan_desa"
+    | "kepegawaian"
+    | "aset"
   title: string
   subtitle: string
   href?: string
@@ -46,10 +54,10 @@ export function PortalClient({
       id: "pelayanan",
       title: "Pelayanan & Persuratan",
       subtitle:
-        "Penerbitan surat rekomendasi desa, verifikasi berjenjang, pengesahan TTD Camat, dan arsip digital.",
+        "Surat rekomendasi desa, verifikasi berjenjang, TTD Camat, & arsip digital.",
       href: canAccessPelayanan ? "/internal/beranda" : "/internal/informasi",
       statusText: `${totalSurat} Dokumen`,
-      highlights: ["Surat & Rekomendasi", "Arsip Digital", "Publikasi & Rekap"],
+      highlights: ["Surat", "Arsip", "Publikasi"],
       available: true,
     },
     {
@@ -57,10 +65,10 @@ export function PortalClient({
       id: "pengaduan",
       title: "Posko Pengaduan",
       subtitle:
-        "Penerimaan aspirasi warga pesisir, verifikasi foto & lokasi GPS, disposisi, serta tindak lanjut petugas.",
+        "Aspirasi warga pesisir, verifikasi foto & GPS, disposisi, serta tindak lanjut.",
       href: canAccessPengaduan ? "/internal/aduan" : "/internal/beranda",
       statusText: aduanMenunggu > 0 ? `${aduanMenunggu} Menunggu` : "Terpantau",
-      highlights: ["Tiket Aduan Warga", "Disposisi Lapangan", "Respon Resmi"],
+      highlights: ["Tiket Aduan", "Disposisi", "Respon"],
       available: true,
     },
     {
@@ -68,9 +76,9 @@ export function PortalClient({
       id: "keuangan",
       title: "Keuangan Kecamatan",
       subtitle:
-        "Penatausahaan anggaran, verifikasi SPJ belanja kegiatan, dan pemantauan realisasi kas daerah.",
+        "Penatausahaan anggaran, verifikasi SPJ belanja kegiatan, & realisasi kas.",
       statusText: "Tahap Pengembangan",
-      highlights: ["RKA & Anggaran", "Verifikasi SPJ", "Realisasi"],
+      highlights: ["RKA", "SPJ", "Realisasi"],
       available: false,
     },
     {
@@ -78,23 +86,63 @@ export function PortalClient({
       id: "sppd",
       title: "SPPD & Surat Tugas",
       subtitle:
-        "Pengajuan dan penerbitan Surat Perintah Tugas (SPT), SPPD pegawai, serta rekapitulasi perjalanan dinas.",
+        "Penerbitan Surat Perintah Tugas (SPT), SPPD pegawai, & rekap dinas luar.",
       statusText: "Tahap Pengembangan",
-      highlights: ["Surat Tugas (SPT)", "SPPD Pegawai", "Rekap Dinas Luar"],
+      highlights: ["SPT", "SPPD", "Dinas Luar"],
+      available: false,
+    },
+    {
+      num: "05",
+      id: "disposisi",
+      title: "Disposisi & Agenda",
+      subtitle:
+        "Buku agenda surat masuk/keluar umum, lembar disposisi pimpinan, & undangan.",
+      statusText: "Tahap Pengembangan",
+      highlights: ["Surat Masuk", "Disposisi", "Agenda"],
+      available: false,
+    },
+    {
+      num: "06",
+      id: "pemerintahan_desa",
+      title: "Pemerintahan Desa",
+      subtitle:
+        "Data perangkat desa & BPD Tajur Biru, Temiang, Pulau Batang, serta DD/ADD.",
+      statusText: "Tahap Pengembangan",
+      highlights: ["Perangkat Desa", "BPD", "DD / ADD"],
+      available: false,
+    },
+    {
+      num: "07",
+      id: "kepegawaian",
+      title: "Kepegawaian & Cuti",
+      subtitle:
+        "Direktori ASN/honorer kecamatan, pengajuan cuti, kenaikan pangkat, & hadir.",
+      statusText: "Tahap Pengembangan",
+      highlights: ["Data ASN", "Izin Cuti", "KGB"],
+      available: false,
+    },
+    {
+      num: "08",
+      id: "aset",
+      title: "Aset & Inventaris",
+      subtitle:
+        "Pendataan Barang Milik Daerah (BMD), kendaraan dinas, & pemeliharaan.",
+      statusText: "Tahap Pengembangan",
+      highlights: ["BMD", "Armada", "Perawatan"],
       available: false,
     },
   ]
 
   return (
-    <div className="max-w-5xl mx-auto w-full space-y-8">
+    <div className="max-w-6xl mx-auto w-full space-y-7">
       {/* Masthead Tipografi Melayu */}
-      <div className="animate-fade-up flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#13261C]/15">
-        <div className="space-y-2.5 max-w-2xl">
+      <div className="animate-fade-up flex flex-col md:flex-row md:items-end justify-between gap-5 pb-5 border-b border-[#13261C]/15">
+        <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E6506]">
             <span>Balai Kerja Digital · Temiang Pesisir</span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#13261C] tracking-tight leading-[1.1]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#13261C] tracking-tight leading-[1.1]">
             Selamat bertugas, {firstName}.
           </h1>
 
@@ -109,8 +157,8 @@ export function PortalClient({
           </div>
         </div>
 
-        {/* Ringkasan Angka Minimalis (tanpa kartu kotak-kotak) */}
-        <div className="flex items-center gap-6 shrink-0 pt-2 md:pt-0">
+        {/* Ringkasan Angka Minimalis */}
+        <div className="flex items-center gap-6 shrink-0 pt-1 md:pt-0">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
               Total Surat
@@ -131,9 +179,11 @@ export function PortalClient({
           <div className="h-8 w-px bg-[#13261C]/15 hidden sm:block" />
           <div className="hidden sm:block">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
-              Wilayah
+              Modul
             </p>
-            <p className="font-serif text-2xl font-bold text-[#13261C]">3 Desa</p>
+            <p className="font-serif text-2xl font-bold text-[#13261C]">
+              2 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
+            </p>
           </div>
         </div>
       </div>
@@ -144,7 +194,7 @@ export function PortalClient({
           <div className="flex items-center gap-3 text-xs sm:text-sm">
             <Clock className="w-4 h-4 text-[#E8C252] shrink-0" />
             <span>
-              Modul <strong className="text-[#E8C252]">{upcomingNotice.title}</strong> ({upcomingNotice.highlights.join(", ")}) saat ini disiapkan untuk pengembangan tahap berikutnya.
+              Modul <strong className="text-[#E8C252]">{upcomingNotice.title}</strong> ({upcomingNotice.highlights.join(", ")}) disiapkan untuk tahap pengembangan berikutnya.
             </span>
           </div>
           <button
@@ -158,16 +208,16 @@ export function PortalClient({
         </div>
       )}
 
-      {/* 4 Pilar Modul — Matriks Arsitektural 1px Hairline (Non-AI-Slop) */}
+      {/* 8 Pilar Modul Kecamatan — Matriks Arsitektural 1px Hairline (2 baris x 4 kolom) */}
       <div
-        className="animate-fade-up grid grid-cols-1 md:grid-cols-2 gap-px bg-[#13261C]/15 border border-[#13261C]/20 rounded-2xl overflow-hidden shadow-[0_24px_60px_-28px_rgba(19,38,28,0.28)]"
+        className="animate-fade-up grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#13261C]/15 border border-[#13261C]/20 rounded-2xl overflow-hidden shadow-[0_24px_60px_-28px_rgba(19,38,28,0.28)]"
         style={{ animationDelay: "120ms" }}
       >
         {modules.map((mod) => {
           const innerContent = (
             <div
               className={cn(
-                "group relative h-full min-h-[188px] p-6 sm:p-7 flex flex-col justify-between transition-colors duration-300 overflow-hidden",
+                "group relative h-full min-h-[178px] p-5 flex flex-col justify-between transition-colors duration-300 overflow-hidden",
                 mod.available
                   ? "bg-white/95 hover:bg-[#13261C] text-[#13261C] hover:text-white cursor-pointer"
                   : "bg-[#FBF8F0] hover:bg-[#F4EEDD] text-[#13261C]/80 cursor-pointer"
@@ -184,7 +234,7 @@ export function PortalClient({
               {/* Ornamen Tampuk Manggis samar di sudut kanan atas saat hover */}
               <TampukManggisMark
                 className={cn(
-                  "w-28 h-28 absolute -right-6 -top-6 transition-all duration-700 pointer-events-none",
+                  "w-20 h-20 absolute -right-4 -top-4 transition-all duration-700 pointer-events-none",
                   mod.available
                     ? "text-[#D9A400]/10 group-hover:text-[#D9A400]/20 group-hover:rotate-45 group-hover:scale-110"
                     : "text-[#13261C]/[0.04] group-hover:rotate-12"
@@ -192,11 +242,11 @@ export function PortalClient({
               />
 
               {/* Bagian Atas: Nomor Melayu + Status */}
-              <div className="relative space-y-3">
-                <div className="flex items-center justify-between gap-3">
+              <div className="relative space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
-                      "font-serif text-sm font-bold tracking-widest transition-colors duration-300",
+                      "font-serif text-xs font-bold tracking-widest transition-colors duration-300",
                       mod.available
                         ? "text-[#9A6E05] group-hover:text-[#E8C252]"
                         : "text-[#13261C]/40"
@@ -207,7 +257,7 @@ export function PortalClient({
 
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide transition-colors duration-300",
+                      "inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wide transition-colors duration-300",
                       mod.available
                         ? "text-[#2F4A3C]/75 group-hover:text-[#F6EACB]"
                         : "text-[#8E6506]/80"
@@ -215,7 +265,7 @@ export function PortalClient({
                   >
                     <span
                       className={cn(
-                        "w-1.5 h-1.5 rounded-full",
+                        "w-1.5 h-1.5 rounded-full shrink-0",
                         mod.available ? "bg-emerald-500" : "bg-[#D9A400]"
                       )}
                     />
@@ -223,13 +273,13 @@ export function PortalClient({
                   </span>
                 </div>
 
-                <div className="space-y-1.5 pt-1">
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-tight">
+                <div className="space-y-1 pt-0.5">
+                  <h2 className="font-serif text-lg font-bold tracking-tight leading-snug">
                     {mod.title}
                   </h2>
                   <p
                     className={cn(
-                      "text-xs sm:text-[13px] leading-relaxed transition-colors duration-300 max-w-md",
+                      "text-[11.5px] leading-relaxed transition-colors duration-300 line-clamp-3",
                       mod.available
                         ? "text-[#4A3E31]/80 group-hover:text-white/75"
                         : "text-[#4A3E31]/65"
@@ -243,7 +293,7 @@ export function PortalClient({
               {/* Bagian Bawah: Ruang Lingkup + Aksi */}
               <div
                 className={cn(
-                  "relative mt-6 pt-3.5 border-t flex items-center justify-between gap-3 transition-colors duration-300",
+                  "relative mt-4 pt-3 border-t flex items-center justify-between gap-2 transition-colors duration-300",
                   mod.available
                     ? "border-[#13261C]/10 group-hover:border-white/15"
                     : "border-[#13261C]/10"
@@ -251,25 +301,25 @@ export function PortalClient({
               >
                 <span
                   className={cn(
-                    "text-[11px] font-medium truncate transition-colors duration-300",
+                    "text-[10.5px] font-medium truncate transition-colors duration-300",
                     mod.available
                       ? "text-[#4A3E31]/65 group-hover:text-white/65"
                       : "text-[#4A3E31]/55"
                   )}
                 >
-                  {mod.highlights.join("  ·  ")}
+                  {mod.highlights.join(" · ")}
                 </span>
 
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider shrink-0 transition-all duration-300",
+                    "inline-flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all duration-300",
                     mod.available
                       ? "text-[#13261C] group-hover:text-[#E8C252]"
                       : "text-[#8E6506]"
                   )}
                 >
                   <span>{mod.available ? "Masuk" : "Info"}</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
             </div>
@@ -305,11 +355,11 @@ export function PortalClient({
         className="animate-fade-up flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#4A3E31]/65 pt-1"
         style={{ animationDelay: "220ms" }}
       >
-        <SelembayungDivider className="w-full sm:w-40" />
+        <SelembayungDivider className="w-full sm:w-44" />
         <span className="text-center font-medium tracking-wide">
           Melayani Desa Tajur Biru · Desa Temiang · Desa Pulau Batang
         </span>
-        <SelembayungDivider className="w-full sm:w-40 hidden sm:flex" />
+        <SelembayungDivider className="w-full sm:w-44 hidden sm:flex" />
       </div>
     </div>
   )
