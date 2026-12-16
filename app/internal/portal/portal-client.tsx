@@ -86,10 +86,11 @@ export function PortalClient({
       id: "sppd",
       title: "SPPD & Surat Tugas",
       subtitle:
-        "Penerbitan Surat Perintah Tugas (SPT), SPPD pegawai, & rekap dinas luar.",
-      statusText: "Tahap Pengembangan",
-      highlights: ["SPT", "SPPD", "Dinas Luar"],
-      available: false,
+        "Penerbitan SPT, Surat Tugas, Nota Dinas, Kuitansi, Rincian Biaya, & Verifikasi.",
+      href: "/internal/sppd",
+      statusText: "8 Naskah SPPD",
+      highlights: ["SPT & Tugas", "Kuitansi", "Rincian Biaya"],
+      available: true,
     },
     {
       num: "05",
@@ -182,7 +183,7 @@ export function PortalClient({
               Modul
             </p>
             <p className="font-serif text-2xl font-bold text-[#13261C]">
-              2 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
+              3 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
             </p>
           </div>
         </div>

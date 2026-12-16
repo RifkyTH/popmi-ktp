@@ -20,10 +20,45 @@ import {
   User as UserIcon,
   Newspaper,
   BookOpen,
+  Receipt,
+  Calculator,
+  ListChecks,
+  Mail,
+  Home,
+  CheckCircle2,
+  ClipboardList,
+  BriefcaseBusiness,
 } from "lucide-react"
 
 type NavItem = { href: string; label: string; icon: React.ElementType }
 type NavGroup = { group: string; items: NavItem[] }
+
+function getSppdNavItems(): NavGroup[] {
+  return [
+    {
+      group: "Navigasi",
+      items: [
+        { href: "/internal/portal", label: "Menu Modul", icon: LayoutGrid },
+        { href: "/internal/sppd", label: "Beranda SPPD", icon: BriefcaseBusiness },
+        { href: "/internal/sppd/riwayat", label: "Riwayat & Arsip", icon: Archive },
+        { href: "/internal/sppd/kepegawaian", label: "Pegawai & Kop", icon: Users },
+      ],
+    },
+    {
+      group: "Naskah Dinas SPPD",
+      items: [
+        { href: "/internal/sppd/spt", label: "Surat Perintah Tugas", icon: FileText },
+        { href: "/internal/sppd/surat-tugas", label: "Surat Tugas", icon: ClipboardList },
+        { href: "/internal/sppd/nota-dinas", label: "Nota Dinas", icon: Mail },
+        { href: "/internal/sppd/kuitansi", label: "Kuitansi Pembayaran", icon: Receipt },
+        { href: "/internal/sppd/rincian-biaya", label: "Rincian Biaya", icon: Calculator },
+        { href: "/internal/sppd/daftar-pengeluaran", label: "Pengeluaran Riil", icon: ListChecks },
+        { href: "/internal/sppd/pernyataan", label: "Pernyataan Tdk Menginap", icon: Home },
+        { href: "/internal/sppd/verifikasi", label: "Lembar Verifikasi", icon: CheckCircle2 },
+      ],
+    },
+  ]
+}
 
 function getNavItems(role: UserRole): NavGroup[] {
   const portal: NavItem = { href: "/internal/portal", label: "Menu Modul", icon: LayoutGrid }
@@ -126,19 +161,22 @@ const ROLE_LABELS: Record<UserRole, string> = {
 export function Sidebar({ user }: { user: User | null }) {
   const pathname = usePathname()
   const role = user?.role ?? "staf"
-  const navItems = getNavItems(role)
+  const isSppdMode = pathname.startsWith("/internal/sppd")
+  const navItems = isSppdMode ? getSppdNavItems() : getNavItems(role)
 
   return (
     <aside className="w-64 shrink-0 bg-hijau h-full flex-1 flex flex-col shadow-xl lg:shadow-none">
       {/* Logo */}
       <div className="px-5 py-5 border-b border-white/10">
-        <Link href="/internal/beranda" className="flex items-center gap-2.5">
+        <Link href={isSppdMode ? "/internal/sppd" : "/internal/portal"} className="flex items-center gap-2.5">
           <div className="h-10 shrink-0 flex items-center justify-center">
             <img src="/logo-lingga.png" alt="Logo Lingga" className="h-full w-auto object-contain" />
           </div>
           <div>
             <p className="text-white font-bold text-sm leading-none">POPMI KTP</p>
-            <p className="text-white/50 text-xs mt-0.5">Internal Kecamatan</p>
+            <p className="text-white/50 text-xs mt-0.5">
+              {isSppdMode ? "Modul SPPD · e-TEPI" : "Internal Kecamatan"}
+            </p>
           </div>
         </Link>
       </div>
@@ -175,6 +213,7 @@ export function Sidebar({ user }: { user: User | null }) {
             {group.items.map((item) => {
               const isActive = (() => {
                 if (pathname === item.href) return true
+                if (item.href === "/internal/sppd") return false
                 if (item.href === "/internal/surat") {
                   return pathname.startsWith("/internal/surat/") && !pathname.startsWith("/internal/surat/baru")
                 }
