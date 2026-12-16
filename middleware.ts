@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { getSessionFromCookie } from "@/lib/auth"
+import { canAccessInternalRoute } from "@/lib/roles"
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -18,12 +19,16 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl)
     }
 
-    // Guard: /internal/pengguna hanya untuk super_admin
-    if (pathname.startsWith("/internal/pengguna")) {
-      const user = getSessionFromCookie(sessionCookie.value)
-      if (!user || user.role !== "super_admin") {
-        return NextResponse.redirect(new URL("/internal/beranda", request.url))
-      }
+    const user = getSessionFromCookie(sessionCookie.value)
+    if (!user) {
+      const loginUrl = new URL("/internal/login", request.url)
+      return NextResponse.redirect(loginUrl)
+    }
+
+    if (!canAccessInternalRoute(user.role, pathname)) {
+      const deniedUrl = new URL("/internal/akses-ditolak", request.url)
+      deniedUrl.searchParams.set("from", pathname)
+      return NextResponse.redirect(deniedUrl)
     }
   }
 

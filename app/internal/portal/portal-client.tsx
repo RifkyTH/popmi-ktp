@@ -2,28 +2,92 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowUpRight, Clock, X } from "lucide-react"
+import { ArrowUpRight, Clock, Lock, Settings, Users, X } from "lucide-react"
 import type { UserRole } from "@/lib/auth"
+import {
+  canAccessInternalRoute,
+  canAccessModule,
+  MODULE_ALLOWED_SUMMARY,
+  PortalModuleId,
+  getRouteAccessRequirement,
+} from "@/lib/roles"
 import { TampukManggisMark, SelembayungDivider } from "@/components/ui/melayu-ornaments"
+import { AccessDeniedModal } from "@/components/internal/access-denied-modal"
 import { cn } from "@/lib/utils"
 
 export type CoreModule = {
   num: string
-  id:
-    | "pelayanan"
-    | "pengaduan"
-    | "keuangan"
-    | "sppd"
-    | "disposisi"
-    | "pemerintahan_desa"
-    | "kepegawaian"
-    | "aset"
+  id: PortalModuleId
   title: string
   subtitle: string
   href?: string
   statusText: string
   highlights: string[]
   available: boolean
+}
+
+export function PortalHeaderUtility({
+  userRole,
+  userRoleLabel,
+}: {
+  userRole: UserRole
+  userRoleLabel: string
+}) {
+  const [deniedMenu, setDeniedMenu] = useState<{ title: string; allowed: string } | null>(null)
+
+  const utilityItems = [
+    { href: "/internal/pengguna", label: "Pengguna", icon: Users },
+    { href: "/internal/pengaturan", label: "Pengaturan", icon: Settings },
+  ]
+
+  return (
+    <>
+      {utilityItems.map((item) => {
+        const hasAccess = canAccessInternalRoute(userRole, item.href)
+        const Icon = item.icon
+
+        if (hasAccess) {
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <Icon className="w-3.5 h-3.5 text-[#E8C252]" />
+              <span>{item.label}</span>
+            </Link>
+          )
+        }
+
+        return (
+          <button
+            key={item.href}
+            type="button"
+            onClick={() =>
+              setDeniedMenu({
+                title: `Menu ${item.label}`,
+                allowed: getRouteAccessRequirement(item.href),
+              })
+            }
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-white/45 hover:text-white/75 hover:bg-white/5 transition-colors cursor-pointer"
+            title={`${item.label} (Akses Terbatas)`}
+          >
+            <Icon className="w-3.5 h-3.5 text-white/40" />
+            <span>{item.label}</span>
+            <Lock className="w-3 h-3 text-[#E8C252]/65" />
+          </button>
+        )
+      })}
+
+      <AccessDeniedModal
+        open={deniedMenu !== null}
+        onClose={() => setDeniedMenu(null)}
+        menuTitle={deniedMenu?.title ?? ""}
+        userRoleLabel={userRoleLabel}
+        allowedRolesText={deniedMenu?.allowed ?? ""}
+      />
+    </>
+  )
 }
 
 export function PortalClient({
@@ -42,11 +106,9 @@ export function PortalClient({
   aduanMenunggu: number
 }) {
   const [upcomingNotice, setUpcomingNotice] = useState<CoreModule | null>(null)
+  const [deniedModule, setDeniedModule] = useState<CoreModule | null>(null)
 
   const firstName = userName.split(" ")[0] || userName
-
-  const canAccessPelayanan = userRole !== "petugas"
-  const canAccessPengaduan = userRole !== "camat" && userRole !== "staf"
 
   const modules: CoreModule[] = [
     {
@@ -55,7 +117,7 @@ export function PortalClient({
       title: "Pelayanan & Persuratan",
       subtitle:
         "Surat rekomendasi desa, verifikasi berjenjang, TTD Camat, & arsip digital.",
-      href: canAccessPelayanan ? "/internal/beranda" : "/internal/informasi",
+      href: "/internal/beranda",
       statusText: `${totalSurat} Dokumen`,
       highlights: ["Surat", "Arsip", "Publikasi"],
       available: true,
@@ -66,7 +128,7 @@ export function PortalClient({
       title: "Posko Pengaduan",
       subtitle:
         "Aspirasi warga pesisir, verifikasi foto & GPS, disposisi, serta tindak lanjut.",
-      href: canAccessPengaduan ? "/internal/aduan" : "/internal/beranda",
+      href: "/internal/aduan",
       statusText: aduanMenunggu > 0 ? `${aduanMenunggu} Menunggu` : "Terpantau",
       highlights: ["Tiket Aduan", "Disposisi", "Respon"],
       available: true,
@@ -135,6 +197,8 @@ export function PortalClient({
     },
   ]
 
+  const accessibleCount = modules.filter((m) => canAccessModule(userRole, m.id)).length
+
   return (
     <div className="max-w-6xl mx-auto w-full space-y-7">
       {/* Masthead Tipografi Melayu */}
@@ -161,30 +225,41 @@ export function PortalClient({
 
         {/* Ringkasan Angka Minimalis */}
         <div className="flex items-center gap-6 shrink-0 pt-1 md:pt-0">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
-              Total Surat
-            </p>
-            <p className="font-serif text-2xl font-bold text-[#13261C] tabular-nums">
-              {totalSurat}
-            </p>
-          </div>
-          <div className="h-8 w-px bg-[#13261C]/15" />
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
-              Aduan Aktif
-            </p>
-            <p className="font-serif text-2xl font-bold text-[#8E6506] tabular-nums">
-              {aduanMenunggu}
-            </p>
-          </div>
-          <div className="h-8 w-px bg-[#13261C]/15 hidden sm:block" />
+          {canAccessModule(userRole, "pelayanan") && (
+            <>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
+                  Total Surat
+                </p>
+                <p className="font-serif text-2xl font-bold text-[#13261C] tabular-nums">
+                  {totalSurat}
+                </p>
+              </div>
+              <div className="h-8 w-px bg-[#13261C]/15" />
+            </>
+          )}
+          {canAccessModule(userRole, "pengaduan") && (
+            <>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
+                  Aduan Aktif
+                </p>
+                <p className="font-serif text-2xl font-bold text-[#8E6506] tabular-nums">
+                  {aduanMenunggu}
+                </p>
+              </div>
+              <div className="h-8 w-px bg-[#13261C]/15 hidden sm:block" />
+            </>
+          )}
           <div className="hidden sm:block">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A3E31]/55">
-              Modul
+              Akses Modul
             </p>
             <p className="font-serif text-2xl font-bold text-[#13261C]">
-              4 <span className="text-sm font-normal text-[#4A3E31]/50">/ 8</span>
+              {accessibleCount}{" "}
+              <span className="text-sm font-normal text-[#4A3E31]/50">
+                / {modules.length}
+              </span>
             </p>
           </div>
         </div>
@@ -210,17 +285,22 @@ export function PortalClient({
         </div>
       )}
 
-      {/* 8 Pilar Modul Kecamatan — Matriks Arsitektural 1px Hairline (2 baris x 4 kolom) */}
+      {/* Matriks 8 Modul Inti (Semua Tampil, Akses Berdasarkan Role) */}
       <div
         className="animate-fade-up grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#13261C]/15 border border-[#13261C]/20 rounded-2xl overflow-hidden shadow-[0_24px_60px_-28px_rgba(19,38,28,0.28)]"
         style={{ animationDelay: "120ms" }}
       >
         {modules.map((mod) => {
+          const hasAccess = canAccessModule(userRole, mod.id)
+          const isOpenActive = hasAccess && mod.available
+
           const innerContent = (
             <div
               className={cn(
                 "group relative h-full min-h-[178px] p-5 flex flex-col justify-between transition-colors duration-300 overflow-hidden",
-                mod.available
+                !hasAccess
+                  ? "bg-[#F4EFE3] hover:bg-[#ECE4D1] text-[#13261C]/65 cursor-pointer"
+                  : isOpenActive
                   ? "bg-white/95 hover:bg-[#13261C] text-[#13261C] hover:text-white cursor-pointer"
                   : "bg-[#FBF8F0] hover:bg-[#F4EEDD] text-[#13261C]/80 cursor-pointer"
               )}
@@ -229,7 +309,11 @@ export function PortalClient({
               <div
                 className={cn(
                   "absolute top-0 left-0 h-[3px] w-0 transition-all duration-500 ease-out group-hover:w-full",
-                  mod.available ? "bg-[#D9A400]" : "bg-[#D9A400]/50"
+                  !hasAccess
+                    ? "bg-[#13261C]/25"
+                    : isOpenActive
+                    ? "bg-[#D9A400]"
+                    : "bg-[#D9A400]/50"
                 )}
               />
 
@@ -237,42 +321,49 @@ export function PortalClient({
               <TampukManggisMark
                 className={cn(
                   "w-20 h-20 absolute -right-4 -top-4 transition-all duration-700 pointer-events-none",
-                  mod.available
+                  isOpenActive
                     ? "text-[#D9A400]/10 group-hover:text-[#D9A400]/20 group-hover:rotate-45 group-hover:scale-110"
                     : "text-[#13261C]/[0.04] group-hover:rotate-12"
                 )}
               />
 
-              {/* Bagian Atas: Nomor Melayu + Status */}
+              {/* Bagian Atas: Nomor Melayu + Status / Akses */}
               <div className="relative space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
                       "font-serif text-xs font-bold tracking-widest transition-colors duration-300",
-                      mod.available
+                      isOpenActive
                         ? "text-[#9A6E05] group-hover:text-[#E8C252]"
-                        : "text-[#13261C]/40"
+                        : "text-[#13261C]/35"
                     )}
                   >
                     {mod.num}
                   </span>
 
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wide transition-colors duration-300",
-                      mod.available
-                        ? "text-[#2F4A3C]/75 group-hover:text-[#F6EACB]"
-                        : "text-[#8E6506]/80"
-                    )}
-                  >
+                  {!hasAccess ? (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold tracking-wide text-[#4A3E31]/65">
+                      <Lock className="w-3 h-3 text-[#8E6506]/75 shrink-0" />
+                      <span>Terkunci</span>
+                    </span>
+                  ) : (
                     <span
                       className={cn(
-                        "w-1.5 h-1.5 rounded-full shrink-0",
-                        mod.available ? "bg-emerald-500" : "bg-[#D9A400]"
+                        "inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wide transition-colors duration-300",
+                        isOpenActive
+                          ? "text-[#2F4A3C]/75 group-hover:text-[#F6EACB]"
+                          : "text-[#8E6506]/80"
                       )}
-                    />
-                    {mod.statusText}
-                  </span>
+                    >
+                      <span
+                        className={cn(
+                          "w-1.5 h-1.5 rounded-full shrink-0",
+                          mod.available ? "bg-emerald-500" : "bg-[#D9A400]"
+                        )}
+                      />
+                      {mod.statusText}
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-1 pt-0.5">
@@ -282,7 +373,9 @@ export function PortalClient({
                   <p
                     className={cn(
                       "text-[11.5px] leading-relaxed transition-colors duration-300 line-clamp-3",
-                      mod.available
+                      !hasAccess
+                        ? "text-[#4A3E31]/60"
+                        : isOpenActive
                         ? "text-[#4A3E31]/80 group-hover:text-white/75"
                         : "text-[#4A3E31]/65"
                     )}
@@ -296,7 +389,7 @@ export function PortalClient({
               <div
                 className={cn(
                   "relative mt-4 pt-3 border-t flex items-center justify-between gap-2 transition-colors duration-300",
-                  mod.available
+                  isOpenActive
                     ? "border-[#13261C]/10 group-hover:border-white/15"
                     : "border-[#13261C]/10"
                 )}
@@ -304,7 +397,7 @@ export function PortalClient({
                 <span
                   className={cn(
                     "text-[10.5px] font-medium truncate transition-colors duration-300",
-                    mod.available
+                    isOpenActive
                       ? "text-[#4A3E31]/65 group-hover:text-white/65"
                       : "text-[#4A3E31]/55"
                   )}
@@ -312,22 +405,29 @@ export function PortalClient({
                   {mod.highlights.join(" · ")}
                 </span>
 
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all duration-300",
-                    mod.available
-                      ? "text-[#13261C] group-hover:text-[#E8C252]"
-                      : "text-[#8E6506]"
-                  )}
-                >
-                  <span>{mod.available ? "Masuk" : "Info"}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </span>
+                {!hasAccess ? (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider shrink-0 text-[#4A3E31]/70">
+                    <Lock className="w-3 h-3" />
+                    <span>Terbatas</span>
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all duration-300",
+                      isOpenActive
+                        ? "text-[#13261C] group-hover:text-[#E8C252]"
+                        : "text-[#8E6506]"
+                    )}
+                  >
+                    <span>{mod.available ? "Masuk" : "Info"}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                )}
               </div>
             </div>
           )
 
-          if (mod.available && mod.href) {
+          if (hasAccess && mod.available && mod.href) {
             return (
               <Link
                 key={mod.id}
@@ -343,7 +443,13 @@ export function PortalClient({
             <button
               key={mod.id}
               type="button"
-              onClick={() => setUpcomingNotice(mod)}
+              onClick={() => {
+                if (!hasAccess) {
+                  setDeniedModule(mod)
+                } else {
+                  setUpcomingNotice(mod)
+                }
+              }}
               className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D9A400]"
             >
               {innerContent}
@@ -363,6 +469,15 @@ export function PortalClient({
         </span>
         <SelembayungDivider className="w-full sm:w-44 hidden sm:flex" />
       </div>
+
+      {/* Modal Informasi Tidak Mempunyai Akses */}
+      <AccessDeniedModal
+        open={deniedModule !== null}
+        onClose={() => setDeniedModule(null)}
+        menuTitle={deniedModule ? `Modul ${deniedModule.title}` : ""}
+        userRoleLabel={userRoleLabel}
+        allowedRolesText={deniedModule ? MODULE_ALLOWED_SUMMARY[deniedModule.id] : ""}
+      />
     </div>
   )
 }

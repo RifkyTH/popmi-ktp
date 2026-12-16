@@ -2,32 +2,18 @@ import Link from "next/link"
 import Image from "next/image"
 import { redirect } from "next/navigation"
 import { cookies } from "next/headers"
-import { AUTH_COOKIE_NAME, getSessionFromCookie, UserRole } from "@/lib/auth"
+import { AUTH_COOKIE_NAME, getSessionFromCookie } from "@/lib/auth"
+import { ROLE_LABELS } from "@/lib/roles"
 import { createServiceClient } from "@/lib/supabase/server"
-import { LogOut, ExternalLink, Users, Settings } from "lucide-react"
+import { LogOut, ExternalLink } from "lucide-react"
 import {
   PapanCantikRibbon,
   SongketBackdrop,
   OmbakPesisir,
 } from "@/components/ui/melayu-ornaments"
-import { PortalClient } from "./portal-client"
+import { PortalClient, PortalHeaderUtility } from "./portal-client"
 
 export const revalidate = 0
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  super_admin: "Super Admin",
-  admin: "Admin",
-  camat: "Camat",
-  sekretaris: "Sekretaris",
-  kasi_pem: "Kasi Pem",
-  kasi_ekbang: "Kasi Ekbang",
-  kasi_kesos: "Kasi Kesos",
-  kasi: "Kasi Pem",
-  kasi_ekobang: "Kasi Ekbang",
-  kasi_kessos: "Kasi Kesos",
-  staf: "Staf",
-  petugas: "Petugas",
-}
 
 export default async function InternalPortalPage() {
   const cookieStore = await cookies()
@@ -91,25 +77,10 @@ export default async function InternalPortalPage() {
 
             {/* Minimalist Utility Links */}
             <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-              {user.role === "super_admin" && (
-                <Link
-                  href="/internal/pengguna"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                >
-                  <Users className="w-3.5 h-3.5 text-[#E8C252]" />
-                  <span>Pengguna</span>
-                </Link>
-              )}
-
-              {(user.role === "super_admin" || user.role === "admin") && (
-                <Link
-                  href="/internal/pengaturan"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                >
-                  <Settings className="w-3.5 h-3.5 text-[#E8C252]" />
-                  <span>Pengaturan</span>
-                </Link>
-              )}
+              <PortalHeaderUtility
+                userRole={user.role}
+                userRoleLabel={ROLE_LABELS[user.role] || user.role}
+              />
 
               <Link
                 href="/publik"

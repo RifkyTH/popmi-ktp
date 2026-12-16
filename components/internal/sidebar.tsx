@@ -1,9 +1,12 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import type { User, UserRole } from "@/lib/auth"
+import type { User } from "@/lib/auth"
+import { canAccessInternalRoute, getRouteAccessRequirement, ROLE_LABELS } from "@/lib/roles"
+import { AccessDeniedModal } from "@/components/internal/access-denied-modal"
 import { PapanCantikRibbon, TampukManggisMark } from "@/components/ui/melayu-ornaments"
 import {
   LayoutDashboard,
@@ -13,7 +16,6 @@ import {
   Archive,
   BarChart3,
   Settings,
-  Building2,
   LogOut,
   ChevronRight,
   Users,
@@ -31,6 +33,7 @@ import {
   BriefcaseBusiness,
   CalendarClock,
   Award,
+  Lock,
 } from "lucide-react"
 
 type NavItem = { href: string; label: string; icon: React.ElementType }
@@ -88,13 +91,12 @@ function getSppdNavItems(): NavGroup[] {
   ]
 }
 
-function getNavItems(role: UserRole): NavGroup[] {
+function getNavItems(): NavGroup[] {
   const portal: NavItem = { href: "/internal/portal", label: "Menu Modul", icon: LayoutGrid }
   const beranda: NavItem = { href: "/internal/beranda", label: "Beranda", icon: LayoutDashboard }
   const daftarSurat: NavItem = { href: "/internal/surat", label: "Daftar Surat", icon: FileText }
   const buatSurat: NavItem = { href: "/internal/surat/baru", label: "Buat Surat Baru", icon: FilePlus }
   const arsip: NavItem = { href: "/internal/arsip", label: "Arsip Surat", icon: Archive }
-  const pengajuanDesa: NavItem = { href: "/internal/pengajuan-desa", label: "Pengajuan Desa", icon: Building2 }
   const aduan: NavItem = { href: "/internal/aduan", label: "Aduan Masyarakat", icon: MessageSquareWarning }
   const informasi: NavItem = { href: "/internal/informasi", label: "Publikasi & Berita", icon: Newspaper }
   const rekap: NavItem = { href: "/internal/rekap", label: "Rekap & Statistik", icon: BarChart3 }
@@ -103,91 +105,18 @@ function getNavItems(role: UserRole): NavGroup[] {
   const panduan: NavItem = { href: "/internal/panduan", label: "Panduan Sistem", icon: BookOpen }
   const profil: NavItem = { href: "/internal/profil", label: "Profil Saya", icon: UserIcon }
 
-  switch (role) {
-    case "super_admin":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
-        { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
-        { group: "Sistem", items: [pengguna, pengaturan] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "admin":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
-        { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
-        { group: "Sistem", items: [pengaturan] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "camat":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [daftarSurat, arsip] },
-        { group: "Laporan & Publikasi", items: [informasi, rekap] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "sekretaris":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
-        { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "kasi":
-    case "kasi_pem":
-    case "kasi_ekbang":
-    case "kasi_kesos":
-    case "kasi_ekobang":
-    case "kasi_kessos":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
-        { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "staf":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Surat & Rekomendasi", items: [buatSurat, daftarSurat] },
-        { group: "Publikasi Informasi", items: [informasi] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    case "petugas":
-      return [
-        { group: "Utama", items: [portal, beranda] },
-        { group: "Pengaduan & Berita", items: [aduan, informasi] },
-        { group: "Bantuan & Akun", items: [panduan, profil] },
-      ]
-
-    default:
-      return [{ group: "Utama", items: [portal, beranda] }, { group: "Bantuan & Akun", items: [panduan, profil] }]
-  }
-}
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  super_admin: "Super Admin",
-  admin: "Admin",
-  camat: "Camat",
-  sekretaris: "Sekretaris",
-  kasi_pem: "Kasi Pem",
-  kasi_ekbang: "Kasi Ekbang",
-  kasi_kesos: "Kasi Kesos",
-  kasi: "Kasi Pem",
-  kasi_ekobang: "Kasi Ekbang",
-  kasi_kessos: "Kasi Kesos",
-  staf: "Staf",
-  petugas: "Petugas",
+  return [
+    { group: "Utama", items: [portal, beranda] },
+    { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
+    { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
+    { group: "Sistem", items: [pengguna, pengaturan] },
+    { group: "Bantuan & Akun", items: [panduan, profil] },
+  ]
 }
 
 export function Sidebar({ user }: { user: User | null }) {
   const pathname = usePathname()
+  const [deniedItem, setDeniedItem] = useState<NavItem | null>(null)
   const role = user?.role ?? "staf"
   const isSppdMode = pathname.startsWith("/internal/sppd")
   const isKepegawaianMode = pathname.startsWith("/internal/kepegawaian")
@@ -196,7 +125,7 @@ export function Sidebar({ user }: { user: User | null }) {
     ? getSppdNavItems()
     : isKepegawaianMode
     ? getKepegawaianNavItems()
-    : getNavItems(role)
+    : getNavItems()
 
   return (
     <aside className="w-64 shrink-0 bg-gradient-to-b from-[#13261C] via-[#102018] to-[#0B1711] border-r border-[#D9A400]/20 h-full flex-1 flex flex-col shadow-2xl lg:shadow-none relative overflow-hidden">
@@ -263,7 +192,9 @@ export function Sidebar({ user }: { user: User | null }) {
               {group.group}
             </p>
             {group.items.map((item) => {
+              const hasAccess = canAccessInternalRoute(role, item.href)
               const isActive = (() => {
+                if (!hasAccess) return false
                 if (pathname === item.href) return true
                 if (item.href === "/internal/sppd" || item.href === "/internal/kepegawaian") return false
                 if (item.href === "/internal/surat") {
@@ -271,6 +202,26 @@ export function Sidebar({ user }: { user: User | null }) {
                 }
                 return pathname.startsWith(item.href + "/")
               })()
+
+              if (!hasAccess) {
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => setDeniedItem(item)}
+                    title={`${item.label} (Tidak Mempunyai Akses)`}
+                    className={cn(
+                      "relative flex items-center gap-2.5 px-2.5 rounded-xl font-medium mb-0.5 transition-all duration-200 w-full text-left cursor-pointer",
+                      isCompactMode ? "py-1.5 text-[13px]" : "py-2 text-[13.5px]",
+                      "text-white/40 border border-transparent hover:bg-white/[0.04] hover:text-white/65"
+                    )}
+                  >
+                    <item.icon className="w-4 h-4 shrink-0 text-white/35" />
+                    <span className="truncate">{item.label}</span>
+                    <Lock className="w-3.5 h-3.5 ml-auto shrink-0 text-[#E8C252]/55" />
+                  </button>
+                )
+              }
 
               return (
                 <Link
@@ -316,6 +267,15 @@ export function Sidebar({ user }: { user: User | null }) {
           Keluar Sistem
         </Link>
       </div>
+
+      {/* Modal Informasi Tidak Mempunyai Akses */}
+      <AccessDeniedModal
+        open={deniedItem !== null}
+        onClose={() => setDeniedItem(null)}
+        menuTitle={`Menu ${deniedItem?.label ?? ""}`}
+        userRoleLabel={ROLE_LABELS[role] ?? role}
+        allowedRolesText={deniedItem ? getRouteAccessRequirement(deniedItem.href) : ""}
+      />
     </aside>
   )
 }
