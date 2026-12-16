@@ -56,7 +56,7 @@ export default function CutiPage() {
   const [alamat, setAlamat] = useState("Desa Tajur Biru, Kec. Temiang Pesisir")
 
   useEffect(() => {
-    const pList = KepegawaianStorage.getPegawaiList()
+    const pList = KepegawaianStorage.getActivePegawaiList()
     setPegawaiList(pList)
     if (pList.length > 0) setSelectedPegawaiId(pList[0].id)
     setCutiList(KepegawaianStorage.getCutiList())
@@ -135,7 +135,8 @@ export default function CutiPage() {
     KepegawaianStorage.saveCutiList(updated)
 
     if (approve && item.jenisCuti === "Cuti Tahunan") {
-      const updatedPeg = pegawaiList.map((p) =>
+      const fullMaster = KepegawaianStorage.getPegawaiList()
+      const updatedMaster = fullMaster.map((p) =>
         p.id === item.pegawaiId
           ? {
               ...p,
@@ -144,8 +145,8 @@ export default function CutiPage() {
             }
           : p
       )
-      setPegawaiList(updatedPeg)
-      KepegawaianStorage.savePegawaiList(updatedPeg)
+      KepegawaianStorage.savePegawaiList(updatedMaster)
+      setPegawaiList(KepegawaianStorage.getActivePegawaiList())
     }
 
     showNotif(

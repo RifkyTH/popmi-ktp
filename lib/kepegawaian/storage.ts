@@ -2,6 +2,7 @@ import { Pegawai, PEGAWAI_DEFAULT } from "@/lib/sppd/pegawai"
 import { Instansi, INSTANSI_DEFAULT } from "@/lib/sppd/instansi"
 
 export type StatusKepegawaian = "PNS" | "CPNS" | "PPPK" | "Honorer"
+export type StatusAktifPegawai = "Aktif" | "Cuti" | "Tugas Belajar" | "Pensiun" | "Mutasi"
 
 export interface PegawaiDetail extends Pegawai {
   id: string
@@ -11,7 +12,9 @@ export interface PegawaiDetail extends Pegawai {
   tmtPangkat?: string
   kgbBerikutnya?: string
   sisaCuti: number
-  statusAktif: "Aktif" | "Cuti" | "Tugas Belajar"
+  statusAktif: StatusAktifPegawai
+  tmtNonaktif?: string
+  keteranganNonaktif?: string
 }
 
 export type JenisCuti =
@@ -59,10 +62,15 @@ export interface CatatanKgb {
 }
 
 const KEY_PEGAWAI_SPPD = "etepi_pegawai"
+const KEY_PEGAWAI_MASTER = "popmi_kepegawaian_master"
 const KEY_PEGAWAI_HR = "popmi_kepegawaian_hr"
 const KEY_CUTI = "popmi_kepegawaian_cuti"
 const KEY_KGB = "popmi_kepegawaian_kgb"
 const KEY_INSTANSI = "etepi_instansi"
+
+export function isPegawaiNonaktif(p: Pick<PegawaiDetail, "statusAktif">): boolean {
+  return p.statusAktif === "Pensiun" || p.statusAktif === "Mutasi"
+}
 
 function inferStatus(pangkat: string): StatusKepegawaian {
   const lower = pangkat.toLowerCase()
@@ -75,7 +83,12 @@ function inferStatus(pangkat: string): StatusKepegawaian {
 function inferUnit(jabatan: string): string {
   const lower = jabatan.toLowerCase()
   if (lower.includes("camat") && !lower.includes("sekretaris")) return "Pimpinan Kecamatan"
-  if (lower.includes("sekretaris") || lower.includes("umum") || lower.includes("keuangan") || lower.includes("bendahara")) {
+  if (
+    lower.includes("sekretaris") ||
+    lower.includes("umum") ||
+    lower.includes("keuangan") ||
+    lower.includes("bendahara")
+  ) {
     return "Sekretariat & Keuangan"
   }
   return "Pelayanan & Staf"
@@ -113,6 +126,12 @@ export const KepegawaianStorage = {
       return PEGAWAI_DEFAULT.map(defaultHrFromSppd)
     }
     try {
+      const rawMaster = localStorage.getItem(KEY_PEGAWAI_MASTER)
+      if (rawMaster) {
+        return JSON.parse(rawMaster) as PegawaiDetail[]
+      }
+
+      // Migrate from etepi_pegawai + popmi_kepegawaian_hr
       const rawSppd = localStorage.getItem(KEY_PEGAWAI_SPPD)
       const sppdList: Pegawai[] = rawSppd ? JSON.parse(rawSppd) : PEGAWAI_DEFAULT
       if (!rawSppd) {
@@ -122,7 +141,7 @@ export const KepegawaianStorage = {
       const rawHr = localStorage.getItem(KEY_PEGAWAI_HR)
       const hrMap: Record<string, Partial<PegawaiDetail>> = rawHr ? JSON.parse(rawHr) : {}
 
-      return sppdList.map((p, idx) => {
+      const merged = sppdList.map((p, idx) => {
         const key = p.nip || p.nama
         const base = defaultHrFromSppd(p, idx)
         const extra = hrMap[key] || {}
@@ -136,46 +155,43 @@ export const KepegawaianStorage = {
           gol: p.gol,
         }
       })
+
+      localStorage.setItem(KEY_PEGAWAI_MASTER, JSON.stringify(merged))
+      return merged
     } catch {
       return PEGAWAI_DEFAULT.map(defaultHrFromSppd)
     }
   },
 
+  getActivePegawaiList(): PegawaiDetail[] {
+    return this.getPegawaiList().filter((p) => !isPegawaiNonaktif(p))
+  },
+
   savePegawaiList(list: PegawaiDetail[]) {
     if (typeof window === "undefined") return
-    // Sync basic fields to SPPD master list so SPPD forms stay updated
-    const sppdList: Pegawai[] = list.map((p) => ({
-      nama: p.nama,
-      nip: p.nip,
-      jabatan: p.jabatan,
-      pangkat: p.pangkat,
-      gol: p.gol,
-    }))
-    localStorage.setItem(KEY_PEGAWAI_SPPD, JSON.stringify(sppdList))
+    localStorage.setItem(KEY_PEGAWAI_MASTER, JSON.stringify(list))
 
-    const hrMap: Record<string, Partial<PegawaiDetail>> = {}
-    for (const p of list) {
-      const key = p.nip || p.nama
-      hrMap[key] = {
-        id: p.id,
-        statusKepegawaian: p.statusKepegawaian,
-        unitKerja: p.unitKerja,
-        noHp: p.noHp,
-        tmtPangkat: p.tmtPangkat,
-        kgbBerikutnya: p.kgbBerikutnya,
-        sisaCuti: p.sisaCuti,
-        statusAktif: p.statusAktif,
-      }
-    }
-    localStorage.setItem(KEY_PEGAWAI_HR, JSON.stringify(hrMap))
+    // Sync ONLY non-retired/non-mutated employees to SPPD master dropdowns
+    const activeForSppd: Pegawai[] = list
+      .filter((p) => !isPegawaiNonaktif(p))
+      .map((p) => ({
+        nama: p.nama,
+        nip: p.nip,
+        jabatan: p.jabatan,
+        pangkat: p.pangkat,
+        gol: p.gol,
+      }))
+    localStorage.setItem(KEY_PEGAWAI_SPPD, JSON.stringify(activeForSppd))
   },
 
   resetPegawaiDefault(): PegawaiDetail[] {
+    const defaults = PEGAWAI_DEFAULT.map(defaultHrFromSppd)
     if (typeof window !== "undefined") {
+      localStorage.setItem(KEY_PEGAWAI_MASTER, JSON.stringify(defaults))
       localStorage.setItem(KEY_PEGAWAI_SPPD, JSON.stringify(PEGAWAI_DEFAULT))
       localStorage.removeItem(KEY_PEGAWAI_HR)
     }
-    return PEGAWAI_DEFAULT.map(defaultHrFromSppd)
+    return defaults
   },
 
   // --- Cuti ---
@@ -201,8 +217,7 @@ export const KepegawaianStorage = {
       const raw = localStorage.getItem(KEY_KGB)
       if (raw) return JSON.parse(raw)
 
-      // Seed initial KGB reminders from pegawai list
-      const pegawai = this.getPegawaiList()
+      const pegawai = this.getActivePegawaiList()
       const seeded: CatatanKgb[] = pegawai
         .filter((p) => p.statusKepegawaian === "PNS")
         .slice(0, 6)
@@ -214,7 +229,8 @@ export const KepegawaianStorage = {
           jabatan: p.jabatan,
           jenis: idx % 2 === 0 ? "KGB" : "Kenaikan Pangkat",
           golonganLama: `${p.pangkat} (${p.gol})`,
-          golonganBaru: idx % 2 === 0 ? `${p.pangkat} (${p.gol}) · Berkala` : "Penyesuaian Golongan Berikutnya",
+          golonganBaru:
+            idx % 2 === 0 ? `${p.pangkat} (${p.gol}) · Berkala` : "Penyesuaian Golongan Berikutnya",
           tmtBerlaku: p.tmtPangkat || `${new Date().getFullYear() - 2}-04-01`,
           jadwalBerikutnya: p.kgbBerikutnya || `${new Date().getFullYear()}-10-01`,
           status: idx === 0 ? "Proses Usulan" : "Terjadwal",

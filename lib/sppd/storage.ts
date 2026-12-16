@@ -123,6 +123,33 @@ export const StorageService = {
   savePegawai(list: Pegawai[]) {
     if (typeof window === "undefined") return
     localStorage.setItem(STORAGE_KEY_PEGAWAI, JSON.stringify(list))
+    try {
+      const rawMaster = localStorage.getItem("popmi_kepegawaian_master")
+      if (rawMaster) {
+        const master = JSON.parse(rawMaster) as Array<Pegawai & { statusAktif?: string }>
+        const nonaktif = master.filter(
+          (p) => p.statusAktif === "Pensiun" || p.statusAktif === "Mutasi"
+        )
+        const updatedActive = list.map((p, idx) => {
+          const existing = master.find((m) => (m.nip && m.nip === p.nip) || m.nama === p.nama)
+          return {
+            id: `peg_${p.nip || idx}`,
+            statusKepegawaian: "PNS",
+            unitKerja: "Pelayanan & Staf",
+            sisaCuti: 12,
+            statusAktif: "Aktif",
+            ...existing,
+            ...p,
+          }
+        })
+        localStorage.setItem(
+          "popmi_kepegawaian_master",
+          JSON.stringify([...updatedActive, ...nonaktif])
+        )
+      }
+    } catch {
+      // ignore master sync fallback errors
+    }
   },
 
   // --- Instansi ---

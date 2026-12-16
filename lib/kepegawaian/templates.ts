@@ -16,7 +16,7 @@ export function renderDaftarNominatifPegawai(
         <td style="border:1px solid #000;padding:5px 6px;">${p.pangkat || "-"} (${p.gol || "-"})</td>
         <td style="border:1px solid #000;padding:5px 6px;">${p.jabatan}</td>
         <td style="border:1px solid #000;padding:5px 6px;text-align:center;">${p.statusKepegawaian}</td>
-        <td style="border:1px solid #000;padding:5px 6px;text-align:center;">${p.statusAktif}</td>
+        <td style="border:1px solid #000;padding:5px 6px;text-align:center;">${p.statusAktif}${p.tmtNonaktif ? `<br><span style="font-size:8pt;">TMT ${formatTanggal(p.tmtNonaktif)}</span>` : ""}</td>
       </tr>`
     )
     .join("")

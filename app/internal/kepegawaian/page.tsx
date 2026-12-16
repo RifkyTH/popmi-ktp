@@ -6,6 +6,8 @@ import {
   KepegawaianStorage,
   PegawaiDetail,
   StatusKepegawaian,
+  StatusAktifPegawai,
+  isPegawaiNonaktif,
 } from "@/lib/kepegawaian/storage"
 import { renderDaftarNominatifPegawai } from "@/lib/kepegawaian/templates"
 import { EditorialHeader } from "@/components/internal/editorial-header"
@@ -69,20 +71,28 @@ export default function KepegawaianDirectoryPage() {
   }
 
   const counts = useMemo(() => {
+    const active = pegawaiList.filter((p) => !isPegawaiNonaktif(p))
+    const retired = pegawaiList.filter((p) => isPegawaiNonaktif(p))
     return {
-      total: pegawaiList.length,
-      pnsCpns: pegawaiList.filter(
+      totalAktif: active.length,
+      pnsCpns: active.filter(
         (p) => p.statusKepegawaian === "PNS" || p.statusKepegawaian === "CPNS"
       ).length,
-      pppk: pegawaiList.filter((p) => p.statusKepegawaian === "PPPK").length,
-      honorer: pegawaiList.filter((p) => p.statusKepegawaian === "Honorer").length,
-      cuti: pegawaiList.filter((p) => p.statusAktif === "Cuti").length,
+      pppk: active.filter((p) => p.statusKepegawaian === "PPPK").length,
+      honorer: active.filter((p) => p.statusKepegawaian === "Honorer").length,
+      pensiunMutasi: retired.length,
     }
   }, [pegawaiList])
 
   const filtered = useMemo(() => {
     return pegawaiList.filter((p) => {
-      if (activeTab !== "semua" && p.statusKepegawaian !== activeTab) return false
+      if (activeTab === "nonaktif") {
+        if (!isPegawaiNonaktif(p)) return false
+      } else {
+        if (isPegawaiNonaktif(p)) return false
+        if (activeTab !== "semua" && p.statusKepegawaian !== activeTab) return false
+      }
+
       const q = search.toLowerCase().trim()
       if (!q) return true
       return (
@@ -186,10 +196,10 @@ export default function KepegawaianDirectoryPage() {
           </>
         }
         metrics={[
-          { label: "Total Pegawai", value: counts.total, hint: "aparatur kecamatan", accent: "white" },
-          { label: "PNS & CPNS", value: counts.pnsCpns, hint: "ASN struktural/staf", accent: "emerald" },
+          { label: "Pegawai Aktif", value: counts.totalAktif, hint: "bertugas saat ini", accent: "white" },
+          { label: "PNS & CPNS", value: counts.pnsCpns, hint: "ASN aktif", accent: "emerald" },
           { label: "PPPK", value: counts.pppk, hint: "pegawai kontrak", accent: "gold" },
-          { label: "Sedang Cuti", value: counts.cuti, hint: "status tidak hadir", accent: "sky" },
+          { label: "Pensiun / Mutasi", value: counts.pensiunMutasi, hint: "arsip purna tugas", accent: "sky" },
         ]}
       />
 
@@ -209,11 +219,18 @@ export default function KepegawaianDirectoryPage() {
         <div className="px-4 py-3 border-b border-[#13261C]/10 bg-[#FAF6EC]/60 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { key: "semua", label: `Semua (${counts.total})` },
-              { key: "PNS", label: `PNS (${pegawaiList.filter((p) => p.statusKepegawaian === "PNS").length})` },
-              { key: "CPNS", label: `CPNS (${pegawaiList.filter((p) => p.statusKepegawaian === "CPNS").length})` },
+              { key: "semua", label: `Semua Aktif (${counts.totalAktif})` },
+              {
+                key: "PNS",
+                label: `PNS (${pegawaiList.filter((p) => !isPegawaiNonaktif(p) && p.statusKepegawaian === "PNS").length})`,
+              },
+              {
+                key: "CPNS",
+                label: `CPNS (${pegawaiList.filter((p) => !isPegawaiNonaktif(p) && p.statusKepegawaian === "CPNS").length})`,
+              },
               { key: "PPPK", label: `PPPK (${counts.pppk})` },
               { key: "Honorer", label: `Honorer (${counts.honorer})` },
+              { key: "nonaktif", label: `Pensiun / Mutasi (${counts.pensiunMutasi})` },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -313,11 +330,23 @@ export default function KepegawaianDirectoryPage() {
                           {p.statusKepegawaian}
                         </span>
                         {p.statusAktif !== "Aktif" && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                          <span
+                            className={cn(
+                              "text-[10px] px-2 py-0.5 rounded-full font-semibold border",
+                              isPegawaiNonaktif(p)
+                                ? "bg-slate-100 text-slate-700 border-slate-300"
+                                : "bg-amber-100 text-amber-800 border-amber-200"
+                            )}
+                          >
                             {p.statusAktif}
                           </span>
                         )}
                       </div>
+                      {isPegawaiNonaktif(p) && p.tmtNonaktif && (
+                        <p className="text-[10.5px] text-teks/55 mt-1">
+                          TMT: {p.tmtNonaktif}
+                        </p>
+                      )}
                     </td>
                     <td className="px-6 py-3.5 text-center text-xs font-bold text-[#13261C] tabular-nums">
                       {p.sisaCuti} hari
@@ -492,6 +521,53 @@ export default function KepegawaianDirectoryPage() {
                     className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C]"
                   />
                 </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-teks/60 mb-1">
+                    Status Keaktifan
+                  </label>
+                  <select
+                    value={form.statusAktif}
+                    onChange={(e) =>
+                      setForm({ ...form, statusAktif: e.target.value as StatusAktifPegawai })
+                    }
+                    className="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C]"
+                  >
+                    <option value="Aktif">Aktif Bertugas</option>
+                    <option value="Cuti">Sedang Cuti</option>
+                    <option value="Tugas Belajar">Tugas Belajar</option>
+                    <option value="Pensiun">Pensiun / Purna Tugas (Otomatis nonaktif di form)</option>
+                    <option value="Mutasi">Mutasi Keluar (Otomatis nonaktif di form)</option>
+                  </select>
+                </div>
+
+                {(form.statusAktif === "Pensiun" || form.statusAktif === "Mutasi") && (
+                  <>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-teks/60 mb-1">
+                        TMT {form.statusAktif}
+                      </label>
+                      <input
+                        type="date"
+                        value={form.tmtNonaktif || ""}
+                        onChange={(e) => setForm({ ...form, tmtNonaktif: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-teks/60 mb-1">
+                        Keterangan / SK
+                      </label>
+                      <input
+                        type="text"
+                        value={form.keteranganNonaktif || ""}
+                        onChange={(e) => setForm({ ...form, keteranganNonaktif: e.target.value })}
+                        placeholder="cth. SK Pensiun BKN / Pindah OPD"
+                        className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D9A400]/40 focus:border-[#13261C]"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">

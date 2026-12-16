@@ -44,7 +44,7 @@ export default function KgbPage() {
   const [nomorSk, setNomorSk] = useState("")
 
   useEffect(() => {
-    const pList = KepegawaianStorage.getPegawaiList()
+    const pList = KepegawaianStorage.getActivePegawaiList()
     setPegawaiList(pList)
     if (pList.length > 0) setSelectedPegawaiId(pList[0].id)
     setKgbList(KepegawaianStorage.getKgbList())
