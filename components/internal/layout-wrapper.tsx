@@ -42,7 +42,7 @@ export function LayoutWrapper({
   return (
     <div className="flex min-h-screen bg-[#FAF6EC] relative">
       {/* Tekstur Songket halus di seluruh halaman internal */}
-      <SongketBackdrop className="fixed inset-0 opacity-40 pointer-events-none" />
+      <SongketBackdrop className="fixed inset-0 z-0 opacity-40 pointer-events-none" />
 
       {/* Mobile Sidebar Overlay */}
       {isMobileMenuOpen && (
@@ -54,7 +54,7 @@ export function LayoutWrapper({
 
       {/* Sidebar Container */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col transform transition-transform duration-300 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 lg:z-20 flex flex-col transform transition-transform duration-300 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         {sidebar}
         {/* Close Button on Mobile */}
@@ -68,7 +68,7 @@ export function LayoutWrapper({
         )}
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0 w-full overflow-x-clip relative z-10">
+      <div className="flex-1 flex flex-col min-w-0 w-full overflow-x-clip relative">
         {banner}
         {/* Topbar Wrapper for Mobile Menu Button */}
         <div className="relative">
