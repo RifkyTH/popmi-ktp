@@ -182,7 +182,7 @@ export function PenggunaClient({
     setImpersonatingId(p.id)
     try {
       await impersonatePengguna(p.id)
-      router.push("/internal/beranda")
+      router.push("/internal/portal")
       router.refresh()
     } catch (err: unknown) {
       setImpersonateError(err instanceof Error ? err.message : "Gagal melakukan impersonasi akun.")

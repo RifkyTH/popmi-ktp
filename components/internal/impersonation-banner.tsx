@@ -106,7 +106,7 @@ export function ImpersonationBanner({
       if (res.restored) {
         router.push("/internal/pengguna")
       } else {
-        router.push("/internal/beranda")
+        router.push("/internal/portal")
       }
       router.refresh()
     } catch (err: unknown) {

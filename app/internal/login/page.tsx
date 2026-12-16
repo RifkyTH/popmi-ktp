@@ -8,7 +8,7 @@ import { Eye, EyeOff, Lock, User, CheckCircle } from "lucide-react"
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const from = searchParams.get("from") || "/internal/beranda"
+  const from = searchParams.get("from") || "/internal/portal"
 
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")

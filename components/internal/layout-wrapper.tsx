@@ -17,6 +17,7 @@ export function LayoutWrapper({
 }) {
   const pathname = usePathname()
   const isAuthOrPrint = pathname === "/internal/login" || pathname.endsWith("/cetak")
+  const isPortalLauncher = pathname === "/internal/portal"
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   // Auto close mobile menu when pathname changes
@@ -26,6 +27,15 @@ export function LayoutWrapper({
 
   if (isAuthOrPrint) {
     return <>{children}</>
+  }
+
+  if (isPortalLauncher) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        {banner}
+        <div className="flex-1 flex flex-col">{children}</div>
+      </div>
+    )
   }
 
   return (

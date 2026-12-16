@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import type { User, UserRole } from "@/lib/auth"
 import {
   LayoutDashboard,
+  LayoutGrid,
   FileText,
   FilePlus,
   Archive,
@@ -25,6 +26,7 @@ type NavItem = { href: string; label: string; icon: React.ElementType }
 type NavGroup = { group: string; items: NavItem[] }
 
 function getNavItems(role: UserRole): NavGroup[] {
+  const portal: NavItem = { href: "/internal/portal", label: "Menu Modul", icon: LayoutGrid }
   const beranda: NavItem = { href: "/internal/beranda", label: "Beranda", icon: LayoutDashboard }
   const daftarSurat: NavItem = { href: "/internal/surat", label: "Daftar Surat", icon: FileText }
   const buatSurat: NavItem = { href: "/internal/surat/baru", label: "Buat Surat Baru", icon: FilePlus }
@@ -41,7 +43,7 @@ function getNavItems(role: UserRole): NavGroup[] {
   switch (role) {
     case "super_admin":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
         { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
         { group: "Sistem", items: [pengguna, pengaturan] },
@@ -50,7 +52,7 @@ function getNavItems(role: UserRole): NavGroup[] {
 
     case "admin":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
         { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
         { group: "Sistem", items: [pengaturan] },
@@ -59,7 +61,7 @@ function getNavItems(role: UserRole): NavGroup[] {
 
     case "camat":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [daftarSurat, arsip] },
         { group: "Laporan & Publikasi", items: [informasi, rekap] },
         { group: "Bantuan & Akun", items: [panduan, profil] },
@@ -67,7 +69,7 @@ function getNavItems(role: UserRole): NavGroup[] {
 
     case "sekretaris":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
         { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
         { group: "Bantuan & Akun", items: [panduan, profil] },
@@ -80,7 +82,7 @@ function getNavItems(role: UserRole): NavGroup[] {
     case "kasi_ekobang":
     case "kasi_kessos":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [daftarSurat, buatSurat, arsip] },
         { group: "Pelayanan & Publikasi", items: [informasi, aduan, rekap] },
         { group: "Bantuan & Akun", items: [panduan, profil] },
@@ -88,7 +90,7 @@ function getNavItems(role: UserRole): NavGroup[] {
 
     case "staf":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Surat & Rekomendasi", items: [buatSurat, daftarSurat] },
         { group: "Publikasi Informasi", items: [informasi] },
         { group: "Bantuan & Akun", items: [panduan, profil] },
@@ -96,13 +98,13 @@ function getNavItems(role: UserRole): NavGroup[] {
 
     case "petugas":
       return [
-        { group: "Utama", items: [beranda] },
+        { group: "Utama", items: [portal, beranda] },
         { group: "Pengaduan & Berita", items: [aduan, informasi] },
         { group: "Bantuan & Akun", items: [panduan, profil] },
       ]
 
     default:
-      return [{ group: "Utama", items: [beranda] }, { group: "Bantuan & Akun", items: [panduan, profil] }]
+      return [{ group: "Utama", items: [portal, beranda] }, { group: "Bantuan & Akun", items: [panduan, profil] }]
   }
 }
 
