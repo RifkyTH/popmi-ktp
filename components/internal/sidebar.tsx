@@ -204,10 +204,10 @@ export function Sidebar({ user }: { user: User | null }) {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <nav className="flex-1 px-3 py-3 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {navItems.map((group) => (
-          <div key={group.group} className="mb-5">
-            <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest px-2 mb-1.5">
+          <div key={group.group} className={isSppdMode ? "mb-3.5" : "mb-5"}>
+            <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest px-2 mb-1">
               {group.group}
             </p>
             {group.items.map((item) => {
@@ -225,15 +225,16 @@ export function Sidebar({ user }: { user: User | null }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium mb-0.5 transition-colors",
+                    "flex items-center gap-2.5 px-2.5 rounded-lg font-medium mb-0.5 transition-all duration-200",
+                    isSppdMode ? "py-1.5 text-[13px]" : "py-2 text-sm",
                     isActive
-                      ? "bg-kuning text-teks"
-                      : "text-white/70 hover:bg-white/10 hover:text-white"
+                      ? "bg-kuning text-teks shadow-xs"
+                      : "text-white/75 hover:bg-white/10 hover:text-white hover:translate-x-0.5"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
-                  {item.label}
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto" />}
+                  <span className="truncate">{item.label}</span>
+                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto shrink-0" />}
                 </Link>
               )
             })}
